@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root version="4.1">
+  <announcement text="Material Spell Components v0.8.5 loaded." font="emotefont" icon="material_spell_components_cover" />
+  <properties>
+    <name>Material Spell Components</name>
+    <version>0.8.5</version>
+    <author>Spell Components</author>
+    <description>Material component inventory, purchasing and 5E spell use for Legacy and 2024.</description>
+    <ruleset><name>5E</name></ruleset>
+    <loadorder>10060</loadorder>
+  </properties>
+  <base>
+    <icon name="material_spell_components_cover" file="graphics/announcement.png" />
+    <icon name="sc_requirement_met" file="graphics/requirement_met.png" />
+    <includefile source="strings/options.xml" />
+    <script name="SpellComponentsData" file="scripts/data.lua" />
+    <script name="SpellComponentsRules" file="scripts/rules.lua" />
+    <script name="SpellComponentsInventory" file="scripts/inventory.lua" />
+    <script name="SpellComponentsSelection" file="scripts/selection.lua" />
+    <script name="SpellComponentsConsumption" file="scripts/consumption.lua" />
+    <script name="SpellComponents" file="scripts/service.lua" />
+    <script name="SpellComponentsCast" file="scripts/cast.lua" />
+    <script name="SpellComponentsTable" file="scripts/table_view.lua" />
+    <script name="SpellComponentsCatalog" file="scripts/catalog.lua" />
+    <includefile source="windows/table.xml" />
+    <includefile source="windows/components.xml" />
+    <includefile source="windows/catalog.xml" />
+    <includefile source="windows/spell_shop.xml" />
+    <script name="SpellComponentsInventoryReport" file="scripts/inventory_report.lua" />
+    <includefile source="windows/inventory_report.xml" />
+  </base>
+</root>

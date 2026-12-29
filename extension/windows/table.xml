@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <template name="sc_table_search">
+    <stringcontrol>
+      <font>sheettext</font><frame name="search" offset="22,5,5,5" /><nodrag />
+      <script>
+        local applied = "";
+        function onInit() setEmptyText("Search"); end
+        function getAppliedQuery() return applied; end
+        local function applyQuery()
+          local value = getValue() or "";
+          if value == applied then return; end
+          applied = value;
+          setFrame(applied == "" and "search" or "search_active", 22, 5, 5, 5);
+          window.filter();
+        end
+        local function selectAll()
+          setCursorPosition(#getValue() + 1);
+          setSelectionPosition(1);
+        end
+        function onGainFocus() selectAll(); end
+        function onLoseFocus()
+          setCursorPosition(1);
+          setSelectionPosition(1);
+        end
+        function onEnter()
+          applyQuery();
+          selectAll();
+          return true;
+        end
+        function clearQuery()
+          setValue("");
+          applyQuery();
+        end
+        function onClickDown(button) return button == 2; end
+        function onClickRelease(button)
+          if button == 2 then clearQuery(); return true; end
+        end
+      </script>
+    </stringcontrol>
+  </template>
+  <template name="sc_page_start">
+    <button_page_start>
+      <anchored to="page_info" position="lefthigh" offset="24,0" />
+      <script>function onButtonPress() window.handlePageStart(); return true; end</script>
+    </button_page_start>
+  </template>
+  <template name="sc_page_prev">
+    <button_page_prev>
+      <anchored to="page_info" position="lefthigh" offset="0,0" />
+      <script>function onButtonPress() window.handlePagePrev(); return true; end</script>
+    </button_page_prev>
+  </template>
+  <template name="sc_page_next">
+    <button_page_next>
+      <anchored to="page_info" position="righthigh" offset="0,0" />
+      <script>function onButtonPress() window.handlePageNext(); return true; end</script>
+    </button_page_next>
+  </template>
+  <template name="sc_page_end">
+    <button_page_end>
+      <anchored to="page_info" position="righthigh" offset="24,0" />
+      <script>function onButtonPress() window.handlePageEnd(); return true; end</script>
+    </button_page_end>
+  </template>
+  <template name="sc_table_heading">
+    <stringcontrol>
+      <font>sheetlabel</font><readonly /><nodrag />
+      <tooltip>Click to sort. Click again to reverse.</tooltip>
+      <script>
+        function onButtonPress() window.sortBy(sortcolumn[1]); end
+        function onClickDown() return true; end
+        function onClickRelease() onButtonPress(); return true; end
+      </script>
+    </stringcontrol>
+  </template>
+</root>

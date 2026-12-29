@@ -1,0 +1,6 @@
+local-sources/
+local-tools/
+local-qa/
+__pycache__/
+/release/
+/tests/native-results.txt

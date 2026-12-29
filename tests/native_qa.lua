@@ -1,0 +1,218 @@
+local tested = 0;
+
+local function expect(condition, label)
+  assert(condition, label);
+  tested = tested + 1;
+  Debug.console("SC QA PASS", label);
+end
+
+local function request(char, data, expected, label)
+  local received, answer, note;
+  SpellComponents.submit(char, data, function(ok, message) received, answer, note = true, ok, message; end);
+  expect(received and answer == expected, label .. " / " .. tostring(note));
+end
+
+local function actualItem(char, key)
+  for _, row in ipairs(SpellComponentsInventory.snapshot(char)) do if row.key == key then return row.node; end end
+end
+
+local function item(char, name, category, subtype, location)
+  local node = DB.createChild(DB.createChild(char, "inventorylist"));
+  DB.setValue(node, "name", "string", name);
+  DB.setValue(node, "type", "string", category);
+  DB.setValue(node, "subtype", "string", subtype);
+  DB.setValue(node, "count", "number", 1);
+  DB.setValue(node, "carried", "number", 2);
+  DB.setValue(node, "location", "string", location or "");
+  return node;
+end
+
+function onTabletopInit()
+  if not Session.IsHost or DB.getValue("spellcomponents_test.enabled", 0) ~= 1 then return; end
+  local char = DB.findNode("charsheet.id-00001");
+  if not char or DB.getValue(char, "name", "") ~= "Component Test Cleric" then return; end
+  local function qty(node) return DB.getValue(node, "count", 0); end
+  local function power(n) return DB.getChild(char, string.format("powers.id-%05d", n)); end
+  local function equip(node, state) DB.setValue(node, "carried", "number", state or 2); end
+  local function locate(node, text) DB.setValue(node, "location", "string", text); end
+  local function setup(record, opts) return SpellComponentsSelection.build(record, char, opts or {}); end
+  local function auto(ctx) return SpellComponentsSelection.autoSelect(ctx); end
+  local function ready(record, opts)
+    local ctx = setup(record, opts);
+    return SpellComponentsSelection.validate(ctx, auto(ctx)) ~= nil;
+  end
+  local ok, err = pcall(function()
+    if Module then
+      local module = Module.getModuleInfo(SpellComponentsData.moduleName);
+      expect(module and module.loaded, "player module loaded");
+      local book = StoryIndexManager.getBookIndexNode(SpellComponentsData.moduleName);
+      expect(book ~= nil, "module appears in the native Books index");
+      local guide = DB.findNode("reference.refmanualdata.using_materials@" .. SpellComponentsData.moduleName);
+      expect(guide ~= nil, "player guide opens from the module");
+    end
+    local legacy, modern, raise, identify, fire = power(1), power(2), power(3), power(4), power(5);
+    expect(not ready(modern), "no diamond");
+    request(char, { op = "buy", key = "diamond_10000", amount = 3 }, true, "buy small diamonds");
+    local small = assert(actualItem(char, "diamond_10000"));
+    expect(DB.getValue(small, "weight", 0) > 0, "positive FG item weight");
+    equip(small);
+    expect(ready(legacy), "legacy pooled diamond");
+    expect(not ready(modern), "modern requires a single gemstone");
+    request(char, { op = "use", power = DB.getName(modern), picks = auto(setup(legacy)) }, false, "host rejects wrong denomination");
+    expect(qty(small) == 3, "invalid approval spends nothing");
+    request(char, { op = "exchange", key = "diamond_30000" }, true, "exchange equal value");
+    local diamond = assert(actualItem(char, "diamond_30000"));
+    expect(qty(small) == 0 and qty(diamond) == 1, "exchange preserves 300 gp value");
+    expect(not ready(modern) and ready(modern, { ignoreAll = true }), "availability override bypasses equipment");
+    expect(not ready(modern, { ignoreLocation = true }), "location preference still enforces equipped");
+    equip(diamond);
+    local ds = setup(modern);
+    local picked = auto(ds);
+    expect(picked[1][DB.getPath(diamond)] == 1 and qty(diamond) == 1, "Auto Select prepares a choice without spending");
+    request(char, { op = "use", power = DB.getName(modern), picks = picked }, true, "confirm diamond");
+    expect(qty(diamond) == 0 and DB.getValue(char, "powermeta.spellslots3.used", 0) == 0, "material spent and level 3 slots untouched");
+    request(char, { op = "buy", key = "diamond_50000" }, true, "buy large diamond");
+    local large = assert(actualItem(char, "diamond_50000")); equip(large);
+    local backpack = item(char, "Backpack", "Adventuring Gear", "");
+    local bag = item(char, "Bag of Holding", "Wondrous item", "");
+    locate(large, DB.getValue(backpack, "name", ""));
+    expect(not ready(raise) and ready(raise, { ignoreLocation = true }), "backpack needs retrieval or a location override");
+    locate(large, DB.getValue(bag, "name", ""));
+    expect(not ready(raise), "Bag of Holding needs retrieval");
+    request(char, { op = "buy", key = "componentpouch_2500" }, false, "standard pouch is omitted from the component shop");
+    local pouch = item(char, "Component Pouch", "Adventuring Gear", "Standard", "Belt");
+    locate(large, DB.getValue(pouch, "name", ""));
+    expect(ready(raise), "equipped material in a worn component pouch is immediately reachable");
+    locate(pouch, "Backpack");
+    expect(not ready(raise), "stored pouch follows backpack access");
+    locate(pouch, "Belt");
+    local sword = item(char, "Longsword", "Weapon", "Martial Melee");
+    local shield = item(char, "Shield", "Armor", "Shield");
+    expect(not ready(raise) and ready(raise, { ignoreHands = true }), "both hands occupied unless hand preference overrides");
+    locate(shield, "Back");
+    locate(sword, " hAnD ");
+    expect(not ready(raise), "unqualified Hand and shield with a non-hand location occupy both hands");
+    locate(sword, "drawn in MAIN HaNd (ready)");
+    expect(not ready(raise), "whole-word case-insensitive hand location is immediately accessible");
+    locate(sword, "Belt");
+    expect(ready(raise), "equipped weapon on a belt leaves a hand free");
+    locate(sword, "Handhold");
+    expect(ready(raise), "hand inside a longer word does not occupy a hand");
+    local satchel = item(char, "Mage Hand Satchel", "Adventuring Gear", "");
+    locate(sword, DB.getValue(satchel, "name", ""));
+    expect(ready(raise), "an exact container name takes priority over a hand label");
+    locate(sword, "BoTh HANDS (drawn)");
+    equip(shield, 1);
+    expect(not ready(raise), "Both Hands counts two for a versatile weapon");
+    equip(sword, 0);
+    expect(ready(raise), "a weapon marked None occupies no hands despite its location");
+    equip(sword, 1);
+    expect(ready(raise), "a Carried weapon occupies no hands despite its location");
+    equip(shield);
+    locate(shield, "");
+    locate(large, "Right Hand");
+    expect(ready(raise), "use the hand already holding the required material for somatic");
+    request(char, { op = "use", power = DB.getName(raise), picks = auto(setup(raise)) }, true, "confirm Raise Dead material");
+    expect(qty(large) == 0 and DB.getValue(char, "powermeta.spellslots5.used", 0) == 0, "level 5 slots untouched");
+    local focus = item(char, "Holy Symbol", "Adventuring Gear", "Holy Symbol", "Left Hand");
+    expect(ready(fire) and not ready(modern), "focus works for free components and cannot replace a priced stone");
+    equip(shield, 1); equip(focus, 1); equip(pouch, 1);
+    expect(not ready(fire), "missing free materials shown without focus or pouch");
+    local bat = item(char, "Bat Guano", "Spell Components", "");
+    local sulfur = item(char, "Sulfur", "Spell Components", "");
+    local free = setup(fire);
+    local ingredients = auto(free);
+    expect(#free.groups == 2 and ingredients[1][DB.getPath(bat)] and ingredients[2][DB.getPath(sulfur)], "free ingredients match independently in one picker");
+    local old = item(char, "Pearl (100 gp)", "Gemstone", "", "Belt");
+    expect(ready(identify), "priced reusable pearl recognized");
+    local ipicks = auto(setup(identify));
+    request(char, { op = "use", power = DB.getName(identify), picks = ipicks }, true, "confirm reusable pearl");
+    expect(qty(old) == 1, "reusable material remains");
+    expect(DB.getValue(char, "coins.id-00001.amount", 0) == 1200, "component purchases cost 800 gp");
+    local blade = power(7);
+    local mundane = item(char, "Dagger", "Weapon", "Simple Melee Weapons");
+    local magical = item(char, "Dagger of Venom", "Weapon", "Dagger");
+    local magicPlus = item(char, "Dagger, +1", "Weapon", "Simple Melee Weapons");
+    local bow = item(char, "Longbow", "Weapon", "Martial Ranged Weapons");
+    DB.setValue(bow, "cost", "string", "50 gp"); equip(bow, 1);
+    equip(magicPlus, 1); equip(magical, 1);
+    expect(ready(blade), "ordinary untagged Dagger satisfies Booming Blade");
+    equip(mundane, 1); equip(magical);
+    expect(ready(blade), "magic dagger with Dagger subtype and no listed cost satisfies Booming Blade");
+    equip(magical, 1); equip(magicPlus);
+    expect(ready(blade), "magic Dagger +1 satisfies Booming Blade");
+    equip(magicPlus, 1);
+    for _, name in ipairs({ "Dagger, +2", "Dagger, +3", "Dagger of Warning", "Greatsword of Warning", "Club, +1", "Handaxe, +2" }) do
+      local magic = item(char, name, "Weapon", "Martial Weapons");
+      expect(ready(blade), name .. " qualifies without a price or a special component tag");
+      equip(magic, 1);
+    end
+    equip(bow);
+    expect(not ready(blade), "ranged weapon does not substitute for melee");
+    equip(bow, 1);
+    local rope = item(char, "Rope, Hempen (50 Feet)", "Adventuring Gear", "Standard");
+    DB.setValue(rope, "cost", "string", "1 gp"); DB.setValue(rope, "count", "number", 2); DB.setValue(rope, "weight", "number", 10);
+    local snare = power(8);
+    request(char, { op = "use", power = DB.getName(snare), picks = auto(setup(snare)) }, true, "Snare takes 25 feet from native rope");
+    local remainder;
+    for _, row in ipairs(SpellComponentsInventory.snapshot(char)) do if row.ropeFeet == 25 then remainder = row.node; end end
+    expect(qty(rope) == 1 and remainder and qty(remainder) == 1 and DB.getValue(remainder, "weight", 0) == 5,
+      "rope stack retains one full coil and the 25-foot remainder");
+    local incense = item(char, "Incense (One Block)", "Adventuring Gear", "Standard");
+    DB.setValue(incense, "cost", "string", "1 gp"); DB.setValue(incense, "count", "number", 10);
+    expect(auto(setup(power(9)))[1][DB.getPath(incense)] == 10, "official incense blocks pool to the required value");
+    if QuickSummon then
+      local summon = power(6);
+      if CampaignRegistry.spellComponentChoices then CampaignRegistry.spellComponentChoices[DB.getPath(summon)] = nil; end
+      expect(QuickSummon.isManagedSpell(summon), "installed Quick Summon handles Summon Beast");
+      request(char, { op = "buy", key = "gildedacorn_20000" }, true, "buy Summon Beast component");
+      local acorn = assert(actualItem(char, "gildedacorn_20000"));
+      equip(acorn);
+      equip(pouch);
+      locate(acorn, DB.getValue(pouch, "name", ""));
+      PowerManagerCore.usePower(summon);
+      local dialog = Interface.findWindow("spellcomponents_confirm", char);
+      expect(dialog ~= nil, "Use Power opens the material picker first");
+      expect(next(SpellComponentsCast.getDialog(char).picks) == nil, "picker opens without choosing an item");
+      expect(#DB.getChildList("quicksummon_views") == 0, "Quick Summon has not opened before material approval");
+      if dialog then dialog.refresh(); dialog.autoSelect(); end
+      expect(SpellComponentsSelection.validate(SpellComponentsCast.getDialog(char).context,
+        SpellComponentsCast.getDialog(char).picks) ~= nil, "native Refresh and Auto Select found inventory match");
+      expect(#DB.getChildList("quicksummon_views") == 0, "Auto Select leaves Quick Summon waiting");
+      if dialog then dialog.useMaterials(); end
+      expect(SpellComponentsCast.getDialog(char) == nil, "native Use Materials closes the material picker");
+      expect(#DB.getChildList("quicksummon_views") > 0, "native Use Materials continues into installed Quick Summon");
+      local cast = DB.getChild(summon, "actions.id-00001");
+      PowerManager5E.performPowerAction(cast);
+      dialog = Interface.findWindow("spellcomponents_confirm", char);
+      expect(dialog ~= nil, "Quick Summon mini Cast also opens a material picker before continuing");
+      if dialog then
+        dialog.autoSelect();
+        dialog.remember_choice.setValue(1);
+        dialog.useMaterials();
+      end
+      PowerManagerCore.usePower(summon);
+      expect(SpellComponentsCast.getDialog(char) == nil, "unchanged reusable material skips the native picker");
+      locate(pouch, ""); locate(pouch, "Belt");
+      PowerManagerCore.usePower(summon);
+      dialog = Interface.findWindow("spellcomponents_confirm", char);
+      expect(dialog ~= nil, "moving the containing pouch and back invalidates Remember in FG");
+      if dialog then
+        dialog.autoSelect();
+        dialog.remember_choice.setValue(1);
+        dialog.useMaterials();
+      end
+      locate(acorn, "Right Hand");
+      PowerManager5E.performPowerAction(cast);
+      dialog = Interface.findWindow("spellcomponents_confirm", char);
+      expect(dialog ~= nil, "moving the item to another eligible location also invalidates Remember in FG");
+      if dialog then dialog.close(); end
+      expect(qty(acorn) == 1, "native reusable material remains in inventory");
+    end
+    Debug.console("SC QA SUCCESS", tested);
+  end);
+  if not ok then
+    Debug.console("SC QA FAILED", tested, err);
+    if not Module then error(err); end
+  end
+end

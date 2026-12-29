@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <windowclass name="charsheet_inventory_contents" merge="join">
+    <sheetdata>
+      <sub_content_top name="sc_inventory_toolbar" insertbefore="items">
+        <class>material_components_inventory_toolbar</class>
+      </sub_content_top>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="material_components_inventory_toolbar">
+    <margins control="0,0,0,4" />
+    <sheetdata>
+      <anchor_content_top />
+      <button_text_sm name="sc_inventory_report">
+        <anchored to="contentanchor" width="188" height="20">
+          <top relation="relative" offset="3" />
+          <left offset="15" />
+        </anchored>
+        <text>Check Material Components</text>
+        <tooltip>Check the material stock for this character's spells.</tooltip>
+        <script>function onButtonPress() SpellComponentsInventoryReport.open(window.getDatabaseNode()); end</script>
+      </button_text_sm>
+    </sheetdata>
+  </windowclass>
+
+  <template name="sc_inventory_material_link">
+    <linkcontrol>
+      <anchored width="20" height="20"><top offset="2" /><left offset="365" /></anchored>
+      <icon normal="button_link" pressed="button_link_down" />
+      <tooltip>Open the item or drag it to Inventory.</tooltip>
+    </linkcontrol>
+  </template>
+
+  <template name="sc_inventory_material_text">
+    <stringcontrol>
+      <anchored height="21" width="260"><top offset="3" /><left offset="389" /></anchored>
+      <font>sheettext</font><readonly />
+      <script>
+        local link;
+        function setLink(control) link = control; end
+        function onClickDown() return link and link.isVisible(); end
+        function onClickRelease()
+          if link and link.isVisible() then link.activate(); return true; end
+        end
+        function onDragStart(_, _, _, draginfo)
+          if not link or not link.isVisible() then return false; end
+          local class, path = link.getValue();
+          if not path or path == "" then return false; end
+          draginfo.setType("shortcut");
+          draginfo.setDescription(getValue());
+          draginfo.setShortcutData(class, path);
+          return true;
+        end
+      </script>
+    </stringcontrol>
+  </template>
+
+  <windowclass name="material_components_inventory">
+    <frame>referencelist</frame>
+    <placement><size width="840" height="580" /></placement>
+    <sizelimits><minimum width="700" height="360" /><dynamic /></sizelimits>
+    <windowmenu><simple /></windowmenu>
+    <script file="scripts/inventory_report_window.lua" />
+    <sheetdata>
+      <windowtitlebar_referencelist name="title">
+        <static>Check Material Components</static>
+      </windowtitlebar_referencelist>
+      <windowmenubar_referencelist name="menubar" />
+      <stringcontrol name="character_name">
+        <anchored height="20"><top offset="29" /><left offset="28" /><right offset="-30" /></anchored>
+        <font>sheetlabel</font><readonly /><nodrag />
+      </stringcontrol>
+      <genericcontrol name="table_panel">
+        <anchored><top offset="54" /><left offset="25" /><right offset="-27" /><bottom offset="-82" /></anchored>
+        <frame name="groupbox" />
+      </genericcontrol>
+      <sc_table_heading name="spell_heading">
+        <bounds>49,59,176,21</bounds><sortcolumn>spell</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="casts_heading">
+        <bounds>270,59,115,21</bounds><center /><sortcolumn>casts</sortcolumn>
+        <tooltip>Sort by casts within each level. Uses one target or unit per casting.</tooltip>
+      </sc_table_heading>
+      <sc_table_heading name="material_heading">
+        <bounds>424,59,195,21</bounds><sortcolumn>first</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="stored_heading">
+        <bounds>624,59,160,21</bounds><sortcolumn>stored</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="missing_heading">
+        <bounds>784,59,125,21</bounds><sortcolumn>missing</sortcolumn>
+      </sc_table_heading>
+      <windowlist name="spells_list">
+        <anchored><top offset="86" /><left offset="35" /><right offset="-43" /><bottom offset="-91" /></anchored>
+        <class>material_components_inventory_row</class><datasource/><skipempty />
+        <script>function onLayoutSizeChanged() window.layoutColumns(); end</script>
+      </windowlist>
+      <scrollbar><anchored to="spells_list" /><target>spells_list</target></scrollbar>
+      <stringcontrol name="status">
+        <anchored height="20"><bottom offset="-54" /><left offset="28" /><right offset="-29" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <sc_table_search name="search">
+        <anchored height="20"><bottom offset="-25" /><left offset="47" /><right offset="-140" /></anchored>
+        <tooltip>Search spell names, levels, casts, materials, quantities and status. Press Enter to apply.</tooltip>
+      </sc_table_search>
+      <button_text_sm name="refresh_button">
+        <anchored height="21" width="94"><bottom offset="-25" /><right offset="-28" /></anchored>
+        <text>Refresh</text><script>function onButtonPress() window.refresh(); end</script>
+      </button_text_sm>
+      <resize_referencelist />
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="material_components_inventory_row">
+    <sizelimits><minimum height="25" /></sizelimits>
+    <sheetdata>
+      <stringcontrol name="group_title">
+        <anchored height="20"><top offset="3" /><left offset="1" /><right offset="-6" /></anchored>
+        <frame name="headerref" /><font>reference-groupdesc</font><center /><readonly /><nodrag /><invisible />
+      </stringcontrol>
+      <stringcontrol name="spell_name">
+        <bounds>14,3,233,21</bounds><font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <stringcontrol name="casts">
+        <bounds>235,3,115,21</bounds><font>sheetlabel</font><center /><readonly /><nodrag />
+      </stringcontrol>
+      <sc_inventory_material_link name="item_link" />
+      <sc_inventory_material_text name="material" />
+      <sc_inventory_material_link name="stored_link" />
+      <sc_inventory_material_text name="stored_material" />
+      <sc_inventory_material_link name="missing_link" />
+      <sc_inventory_material_text name="missing_material" />
+    </sheetdata>
+  </windowclass>
+</root>

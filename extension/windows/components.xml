@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <windowclass name="charsheet_actions" merge="join">
+    <sheetdata>
+      <button_text_sm name="sc_open">
+        <anchored to="weapons_iadd" position="lefthigh" offset="5,0" width="108" height="20" />
+        <text>Components</text>
+        <tooltip>Check material components and open the component shop.</tooltip>
+        <script>function onButtonPress() SpellComponents.open(window.getDatabaseNode()); end</script>
+      </button_text_sm>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="spellcomponents_window" copy="charsheethelper_base">
+    <placement><size width="780" height="690" /></placement>
+    <sizelimits><minimum width="780" height="690" /><dynamic /></sizelimits>
+    <windowmenu><nolock /></windowmenu>
+    <script file="scripts/window.lua" />
+    <sheetdata>
+      <label name="sc_title"><anchored height="22" width="266"><top offset="28"/><left offset="28"/></anchored><static>Check Material Components</static></label>
+      <comboboxc name="view"><anchored height="20" width="155"><top offset="55"/><left offset="28"/></anchored>
+        <script>function onValueChanged() if super and super.onValueChanged then super.onValueChanged(); end window.refresh(); end</script>
+      </comboboxc>
+      <stringcontrol name="search"><anchored height="20"><top offset="55"/><left offset="193"/><right offset="-124"/></anchored>
+        <frame name="fielddark" offset="5,2,5,2"/><font>sheettext</font><empty>Filter by name</empty><nodrag/>
+        <script>function onValueChanged() window.refresh(); end</script>
+      </stringcontrol>
+      <button_text name="refresh_button"><anchored width="80" height="20"><top offset="55"/><right offset="-28"/></anchored>
+        <text>Refresh</text><script>function onButtonPress() window.refresh(); end</script>
+      </button_text>
+      <windowlist name="rows"><anchored><top offset="85"/><left offset="28"/><right offset="-28"/><bottom offset="-278"/></anchored>
+        <class>spellcomponents_row</class><datasource/><skipempty/>
+      </windowlist>
+      <scrollbar><anchored to="rows"/><target>rows</target></scrollbar>
+      <stringcontrol name="selected"><anchored height="24"><left offset="30"/><right offset="-30"/><bottom offset="-246"/></anchored>
+        <font>sheetlabel</font><readonly/><nodrag/>
+      </stringcontrol>
+      <stringcontrol name="detail"><anchored height="79"><left offset="30"/><right offset="-30"/><bottom offset="-163"/></anchored>
+        <font>sheettext</font><multilinespacing>15</multilinespacing><readonly/><nodrag/>
+      </stringcontrol>
+      <label name="qty_label"><anchored width="92" height="20"><bottom offset="-137"/><left offset="30"/></anchored><static>Units / quantity</static></label>
+      <numbercontrol name="quantity"><anchored width="47" height="20"><bottom offset="-138"/><left offset="130"/></anchored>
+        <font>sheettext</font><frame name="fielddark" offset="5,2,5,2"/><min>1</min><max>100</max><nodrag/>
+        <script>function onValueChanged() window.displaySelected(); end</script>
+      </numbercontrol>
+      <button_text name="optional"><anchored width="152" height="20"><bottom offset="-139"/><left offset="193"/></anchored>
+        <text>Optional use: Off</text><script>function onButtonPress() window.toggleOptional(); end</script>
+      </button_text>
+      <comboboxc name="tradition"><anchored width="145" height="20"><bottom offset="-139"/><left offset="361"/></anchored>
+        <script>function onValueChanged() if super and super.onValueChanged then super.onValueChanged(); end window.changeFocus(); end</script>
+      </comboboxc>
+      <comboboxc name="edition"><anchored width="114" height="20"><bottom offset="-139"/><left offset="523"/></anchored>
+        <script>function onValueChanged() if super and super.onValueChanged then super.onValueChanged(); end window.changeEdition(); end</script>
+      </comboboxc>
+      <button_text name="exempt"><anchored width="140" height="20"><bottom offset="-105"/><left offset="30"/></anchored>
+        <text>Item cast: Off</text><script>function onButtonPress() window.toggleExempt(); end</script>
+      </button_text>
+      <button_text name="cast"><anchored width="75" height="20"><bottom offset="-105"/><left offset="184"/></anchored>
+        <text>Cast</text><script>function onButtonPress() window.castSpell(); end</script>
+      </button_text>
+      <button_text name="shop_for_spell">
+        <anchored width="130" height="20"><bottom offset="-105"/><left offset="265"/></anchored>
+        <text>Shop for Spell</text><script>function onButtonPress() window.shopForSpell(); end</script>
+      </button_text>
+      <button_text name="delayed_button"><anchored width="140" height="20"><bottom offset="-105"/><left offset="407"/></anchored>
+        <text>Consume Delayed</text><script>function onButtonPress() window.delayed(); end</script>
+      </button_text>
+      <button_text name="buy"><anchored width="75" height="20"><bottom offset="-105"/><left offset="30"/></anchored>
+        <text>Buy</text><script>function onButtonPress() window.trade("buy"); end</script>
+      </button_text>
+      <button_text name="exchange"><anchored width="144" height="20"><bottom offset="-105"/><left offset="119"/></anchored>
+        <text>Exchange Diamonds</text><script>function onButtonPress() window.trade("exchange"); end</script>
+      </button_text>
+      <stringcontrol name="notice"><anchored height="32"><left offset="30"/><right offset="-30"/><bottom offset="-24"/></anchored>
+        <font>sheettext</font><multilinespacing>15</multilinespacing><readonly/><nodrag/>
+      </stringcontrol>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="spellcomponents_row">
+    <sizelimits><minimum height="25"/></sizelimits>
+    <sheetdata>
+      <stringcontrol name="label"><anchored height="19"><top offset="3"/><left offset="6"/><right offset="-289"/></anchored>
+        <font>sheettext</font><readonly/><nodrag/>
+      </stringcontrol>
+      <stringcontrol name="state"><anchored width="164" height="19"><top offset="3"/><right offset="-102"/></anchored>
+        <font>sheettext</font><readonly/><nodrag/>
+      </stringcontrol>
+      <button_text_sm name="choose"><anchored width="82" height="19"><top offset="2"/><right offset="-14"/></anchored>
+        <text>Select</text><script>function onButtonPress() window.windowlist.window.selectRow(window); end</script>
+      </button_text_sm>
+    </sheetdata>
+  </windowclass>
+
+
+  <windowclass name="spellcomponents_confirm">
+    <frame>utilitybox</frame>
+    <windowmenu><simple /></windowmenu>
+    <placement><size width="965" height="575" /><nosave /></placement>
+    <sizelimits><minimum width="915" height="470" /><dynamic /></sizelimits>
+    <script file="scripts/confirm.lua" />
+    <sheetdata>
+      <windowmenubar_utilitybox name="menubar" />
+      <label name="dialog_title">
+        <bounds>27,26,440,23</bounds><color>FFF0E1CB</color><static>Use Material Components</static>
+      </label>
+      <linkcontrol name="spell_link">
+        <bounds>27,55,20,20</bounds><icon normal="button_link" pressed="button_link_down" />
+        <tooltip>Open this spell from the character’s Actions tab.</tooltip>
+      </linkcontrol>
+      <stringcontrol name="spell_name">
+        <anchored height="21"><top offset="55" /><left offset="53" /><right offset="-28" /></anchored>
+        <font>sheetlabel</font><readonly /><nodrag />
+        <script>
+          function onClickDown() return true; end
+          function onClickRelease() window.spell_link.activate(); return true; end
+        </script>
+      </stringcontrol>
+      <stringcontrol name="spell_note">
+        <anchored height="39"><top offset="79" /><left offset="28" /><right offset="-30" /></anchored>
+        <font>sheettext</font><multilinespacing>15</multilinespacing><readonly /><nodrag />
+      </stringcontrol>
+      <genericcontrol name="requirement_panel">
+        <anchored width="350"><top offset="122" /><left offset="27" /><bottom offset="-198" /></anchored>
+        <frame name="groupbox" />
+      </genericcontrol>
+      <genericcontrol name="inventory_panel">
+        <anchored><top offset="122" /><left offset="392" /><right offset="-26" /><bottom offset="-198" /></anchored>
+        <frame name="groupbox" />
+      </genericcontrol>
+      <label name="requirements_title">
+        <bounds>40,129,296,22</bounds><static>Material Requirements</static>
+      </label>
+      <label name="materials_title">
+        <bounds>406,129,180,22</bounds><static>Inventory Options</static>
+      </label>
+      <stringcontrol name="material_status">
+        <anchored height="20"><top offset="130" /><left offset="590" /><right offset="-45" /></anchored>
+        <font>sheettext</font><right /><readonly /><nodrag />
+      </stringcontrol>
+      <windowlist name="requirements">
+        <anchored width="317"><top offset="155" /><left offset="37" /><bottom offset="-208" /></anchored>
+        <class>spellcomponents_confirm_requirement</class><datasource/><skipempty />
+      </windowlist>
+      <scrollbar><anchored to="requirements" /><target>requirements</target></scrollbar>
+      <windowlist name="material_rows">
+        <anchored><top offset="155" /><left offset="404" /><right offset="-43" /><bottom offset="-208" /></anchored>
+        <class>spellcomponents_confirm_row</class><datasource/><skipempty />
+      </windowlist>
+      <scrollbar><anchored to="material_rows" /><target>material_rows</target></scrollbar>
+      <buttoncontrol name="ignore_availability">
+        <anchored height="18" width="18"><bottom offset="-166" /><left offset="28" /></anchored>
+        <state icon="button_checkoff" /><state icon="button_checkon" />
+        <tooltip>The material component must be Equipped and either in hand or reachable with a free hand. Retrieving it from a backpack or Bag of Holding costs an action. You can retrieve an equipped component from an equipped spell component pouch with a free hand without spending an action.</tooltip>
+        <script>function onValueChanged() window.refresh(); end</script>
+      </buttoncontrol>
+      <label name="ignore_label">
+        <anchored height="20"><bottom offset="-167" /><left offset="51" /><right offset="-339" /></anchored>
+        <static>Ignore availability (Ignore material component equipped condition and location)</static>
+        <tooltip>The material component must be Equipped and either in hand or reachable with a free hand. Retrieving it from a backpack or Bag of Holding costs an action. You can retrieve an equipped component from an equipped spell component pouch with a free hand without spending an action.</tooltip>
+      </label>
+      <buttoncontrol name="remember_choice">
+        <anchored height="18" width="18"><bottom offset="-138" /><left offset="28" /></anchored>
+        <state icon="button_checkoff" /><state icon="button_checkon" />
+        <tooltip>Remember reusable items while they stay in the same location and remain eligible.</tooltip>
+      </buttoncontrol>
+      <label name="remember_label">
+        <anchored height="20"><bottom offset="-139" /><left offset="51" /><right offset="-30" /></anchored>
+        <static>Remember reusable items (Don't show this dialog for this spell as long as the material components are equipped the same way)</static>
+      </label>
+      <buttoncontrol name="remove_consumed">
+        <anchored height="18" width="18"><bottom offset="-110" /><left offset="28" /></anchored>
+        <state icon="button_checkoff" /><state icon="button_checkon" />
+      </buttoncontrol>
+      <label name="remove_label">
+        <anchored height="20" width="310"><bottom offset="-111" /><left offset="51" /></anchored>
+        <static>Remove consumed items from inventory</static>
+        <tooltip>Deduct the selected quantity after confirming. Material use is reported in chat either way.</tooltip>
+      </label>
+      <buttoncontrol name="optional_use">
+        <anchored height="18" width="18"><bottom offset="-166" /><right offset="-287" /></anchored>
+        <state icon="button_checkoff" /><state icon="button_checkon" />
+        <script>function onValueChanged() window.refresh(); end</script>
+      </buttoncontrol>
+      <label name="optional_label">
+        <anchored height="20" width="139"><bottom offset="-167" /><right offset="-144" /></anchored>
+        <static>Optional consumption</static>
+      </label>
+      <label name="units_label">
+        <anchored height="20" width="44"><bottom offset="-167" /><right offset="-84" /></anchored><static>Units</static>
+      </label>
+      <numbercontrol name="units">
+        <anchored height="19" width="45"><bottom offset="-166" /><right offset="-35" /></anchored>
+        <font>sheettext</font><frame name="fielddark" offset="5,2,5,2"/><min>1</min><max>100</max><nodrag/>
+        <script>function onValueChanged() window.refresh(); end</script>
+      </numbercontrol>
+      <stringcontrol name="selection_status">
+        <anchored height="39"><bottom offset="-63" /><left offset="28" /><right offset="-28" /></anchored>
+        <font>sheettext</font><multilinespacing>15</multilinespacing><readonly/><nodrag/>
+      </stringcontrol>
+      <button_text name="auto_select">
+        <anchored height="24" width="115"><bottom offset="-24" /><left offset="28" /></anchored>
+        <text>Auto Select</text><script>function onButtonPress() window.autoSelect(); end</script>
+      </button_text>
+      <button_text name="refresh_list">
+        <anchored height="24" width="95"><bottom offset="-24" /><left offset="156" /></anchored>
+        <text>Refresh</text><script>function onButtonPress() window.refresh(); end</script>
+      </button_text>
+      <button_text name="cancel">
+        <anchored height="24" width="85"><bottom offset="-24" /><right offset="-160" /></anchored>
+        <text>Cancel</text><script>function onButtonPress() window.close(); end</script>
+      </button_text>
+      <button_text name="use_materials">
+        <anchored height="24" width="120"><bottom offset="-24" /><right offset="-28" /></anchored>
+        <text>Use Materials</text><script>function onButtonPress() window.useMaterials(); end</script>
+      </button_text>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="spellcomponents_confirm_requirement">
+    <sizelimits><minimum height="58" /></sizelimits>
+    <script>
+      local index;
+      function setup(groupIndex, text)
+        index = groupIndex;
+        requirement_label.setValue(text);
+        requirement_label.setTooltipText(text);
+      end
+      function activate() windowlist.window.showRequirement(index); end
+      function updateState(selected, ready)
+        checked.setVisible(ready);
+        marker.setVisible(selected);
+      end
+    </script>
+    <sheetdata>
+      <genericcontrol name="marker">
+        <anchored><top offset="4" /><left offset="4" /><right offset="-8" /><bottom offset="-4" /></anchored>
+        <frame name="fielddark" offset="0,0,0,0" /><disabled />
+      </genericcontrol>
+      <genericcontrol name="checked">
+        <anchored height="16" width="16"><top anchor="center" offset="-8" /><left offset="15" /></anchored>
+        <icon>sc_requirement_met</icon><invisible /><disabled />
+      </genericcontrol>
+      <stringcontrol name="requirement_label">
+        <anchored height="31"><top offset="21" /><left offset="42" /><right offset="-19" /></anchored>
+        <font>sheettext</font><multilinespacing>14</multilinespacing><readonly /><nodrag />
+        <script>
+          function onClickDown() return true; end
+          function onClickRelease() window.activate(); return true; end
+        </script>
+      </stringcontrol>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="spellcomponents_confirm_row">
+    <sizelimits><minimum height="48" /></sizelimits>
+    <script file="scripts/confirm_row.lua" />
+    <sheetdata>
+      <stringcontrol name="name_label">
+        <anchored height="21"><top offset="4" /><left offset="6" /><right offset="-169" /></anchored>
+        <font>sheetlabel</font><readonly /><nodrag />
+      </stringcontrol>
+      <stringcontrol name="item_detail">
+        <anchored height="20"><top offset="23" /><left offset="6" /><right offset="-169" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <button_text_sm name="less">
+        <anchored height="23" width="27"><top offset="11" /><right offset="-119" /></anchored>
+        <text>−</text><script>function onButtonPress() window.adjust(-1); end</script>
+      </button_text_sm>
+      <stringcontrol name="chosen">
+        <anchored height="21" width="66"><top offset="12" /><right offset="-49" /></anchored>
+        <font>sheetlabel</font><center /><readonly /><nodrag />
+        <tooltip>Double click to manually edit</tooltip>
+        <script>function onDoubleClick() window.beginEdit(); return true; end</script>
+      </stringcontrol>
+      <stringcontrol name="edit_quantity">
+        <anchored height="21" width="66"><top offset="12" /><right offset="-49" /></anchored>
+        <font>sheettext</font><center /><frame name="fielddark" offset="4,2,4,2" /><nodrag /><invisible />
+        <script>
+          function onEnter() window.finishEdit(true); return true; end
+          function onEscape() window.finishEdit(false); return true; end
+          function onChar(keycode)
+            if keycode == 27 then window.finishEdit(false); return true; end
+          end
+          function onLoseFocus() window.finishEdit(false); end
+        </script>
+      </stringcontrol>
+      <button_text_sm name="more">
+        <anchored height="23" width="27"><top offset="11" /><right offset="-18" /></anchored>
+        <text>+</text><script>function onButtonPress() window.adjust(1); end</script>
+      </button_text_sm>
+    </sheetdata>
+  </windowclass>
+</root>

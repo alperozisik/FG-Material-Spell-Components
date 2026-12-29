@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <template name="button_material_components_catalog">
+    <button_masterindex_option>
+      <anchored width="136" />
+      <text>Material Components</text>
+      <tooltip>Open the item and spell catalogue.</tooltip>
+      <script>function onButtonPress() SpellComponentsCatalog.open(); end</script>
+    </button_masterindex_option>
+  </template>
+
+  <windowclass name="masterindex" merge="join">
+    <script>
+      local itemButtonWidths = {
+        button_item_armor = 46, button_item_weapon = 56, button_item_gear = 39,
+        button_item_template = 65, button_forge_item = 43,
+      };
+      function setupButtons()
+        local items = self.getRecordType() == "item";
+        if items then RecordIndexManager.addButton("item", "button_material_components_catalog"); end
+        super.setupButtons();
+        if items and Session.IsHost then
+          local toolbar = sub_buttons.subwindow;
+          for index, template in ipairs(RecordIndexManager.getButtons("item")) do
+            local width = itemButtonWidths[template];
+            local button = toolbar["button_custom" .. index];
+            if width and button then button.setAnchoredWidth(width); end
+          end
+        end
+      end
+    </script>
+  </windowclass>
+
+
+  <windowclass name="material_components_catalog">
+    <frame>referencelist</frame>
+    <placement><size width="860" height="585" /></placement>
+    <sizelimits><minimum width="750" height="360" /><dynamic /></sizelimits>
+    <windowmenu><simple /></windowmenu>
+    <script file="scripts/catalog_window.lua" />
+    <sheetdata>
+      <windowtitlebar_referencelist name="title">
+        <static>Items - Material Components</static>
+      </windowtitlebar_referencelist>
+      <windowmenubar_referencelist name="menubar" />
+      <genericcontrol name="table_panel">
+        <anchored><top offset="32" /><left offset="25" /><right offset="-26" /><bottom offset="-85" /></anchored>
+        <frame name="groupbox" />
+      </genericcontrol>
+      <sc_table_heading name="item_heading">
+        <anchored height="21"><top offset="37" /><left offset="60" /><right offset="-516" /></anchored><sortcolumn>name</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="price_heading">
+        <anchored height="21" width="92"><top offset="37" /><right offset="-416" /></anchored><sortcolumn>price</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="weight_heading">
+        <anchored height="21" width="78"><top offset="37" /><right offset="-326" /></anchored><sortcolumn>weight</sortcolumn>
+        <tooltip>Weight in pounds. Click to sort. Click again to reverse.</tooltip>
+      </sc_table_heading>
+      <sc_table_heading name="spell_heading">
+        <anchored height="21" width="230"><top offset="37" /><right offset="-61" /></anchored><sortcolumn>spell</sortcolumn>
+      </sc_table_heading>
+      <windowlist name="results">
+        <anchored><top offset="63" /><left offset="35" /><right offset="-44" /><bottom offset="-94" /></anchored>
+        <class>material_components_catalog_row</class><datasource/><skipempty />
+        <empty text="No matching items." font="list-empty" />
+      </windowlist>
+      <scrollbar><anchored to="results" /><target>results</target></scrollbar>
+      <label_page_info name="page_info">
+        <anchored height="20"><bottom offset="-55" /><left offset="78" /><right offset="-80" /></anchored>
+      </label_page_info>
+      <sc_page_start name="page_start" />
+      <sc_page_prev name="page_prev" />
+      <sc_page_next name="page_next" />
+      <sc_page_end name="page_end" />
+      <sc_table_search name="search">
+        <anchored height="20"><bottom offset="-24" /><left offset="47" /><right offset="-131" /></anchored>
+        <tooltip>Search item names, prices, weights and spells. Press Enter to apply.</tooltip>
+      </sc_table_search>
+      <button_text_sm name="refresh_button">
+        <anchored height="20" width="85"><bottom offset="-24" /><right offset="-28" /></anchored>
+        <text>Refresh</text><script>function onButtonPress() window.refresh(); end</script>
+      </button_text_sm>
+      <resize_referencelist />
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="material_components_catalog_row">
+    <sizelimits><minimum height="25" /></sizelimits>
+    <sheetdata>
+      <linkcontrol name="item_link">
+        <bounds>2,2,20,20</bounds><icon normal="button_link" pressed="button_link_down" />
+      </linkcontrol>
+      <stringcontrol name="item_name">
+        <anchored height="21"><top offset="3" /><left offset="25" /><right offset="-479" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <stringcontrol name="item_price">
+        <anchored height="21" width="92"><top offset="3" /><right offset="-372" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <stringcontrol name="item_weight">
+        <anchored height="21" width="78"><top offset="3" /><right offset="-282" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <linkcontrol name="spell_link">
+        <anchored height="20" width="20"><top offset="2" /><right offset="-251" /></anchored>
+        <icon normal="button_link" pressed="button_link_down" /><tooltip>Open the loaded spell record.</tooltip>
+      </linkcontrol>
+      <stringcontrol name="spell_name">
+        <anchored height="21" width="230"><top offset="3" /><right offset="-17" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+    </sheetdata>
+  </windowclass>
+</root>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <windowclass name="material_components_spell_shop">
+    <frame>utilitybox</frame>
+    <placement><size width="850" height="650" /></placement>
+    <sizelimits><minimum width="820" height="520" /><dynamic /></sizelimits>
+    <windowmenu><nolink /></windowmenu>
+    <script file="scripts/spell_shop_window.lua" />
+    <sheetdata>
+      <windowmenubar_utilitybox name="menubar" />
+      <label name="title_label"><bounds>26,28,400,21</bounds><color>FFF0E1CB</color><static>Shop for Spell Materials</static></label>
+      <comboboxc name="character_choice">
+        <bounds>30,62,220,20</bounds><listmaxsize>9</listmaxsize>
+        <frame name="fielddark" offset="5,2,5,2" />
+        <tooltip>Choose a character whose spells you want to shop for.</tooltip>
+        <script>function onSelect() window.changeCharacter(); end</script>
+      </comboboxc>
+      <comboboxc name="spell_choice">
+        <anchored height="20"><top offset="62" /><left offset="266" /><right offset="-153" /></anchored>
+        <listmaxsize>11</listmaxsize><frame name="fielddark" offset="5,2,5,2" />
+        <tooltip>Choose one of the character's spells.</tooltip>
+        <script>function onSelect() window.changeSpell(); end</script>
+      </comboboxc>
+      <label name="units_label">
+        <anchored height="20" width="57"><top offset="62" /><right offset="-80" /></anchored>
+        <color>FFF0E1CB</color><static>Units</static>
+      </label>
+      <numbercontrol name="units">
+        <anchored height="20" width="44"><top offset="62" /><right offset="-28" /></anchored>
+        <font>sheettext</font><frame name="fielddark" offset="5,2,5,2" /><min>1</min><max>100</max><nodrag />
+        <tooltip>Number of targets, Hit Dice, or other units required by this spell.</tooltip>
+        <script>function onValueChanged() window.changeUnits(); end</script>
+      </numbercontrol>
+      <stringcontrol name="summary">
+        <anchored height="77"><top offset="93" /><left offset="30" /><right offset="-32" /></anchored>
+        <font>sheettext</font><color>FFF0E1CB</color><multilinespacing>15</multilinespacing><readonly /><nodrag />
+      </stringcontrol>
+      <scrollbar><anchored to="summary" /><target>summary</target></scrollbar>
+      <comboboxc name="component_choice">
+        <bounds>30,178,268,20</bounds><listmaxsize>9</listmaxsize><unsorted />
+        <frame name="fielddark" offset="5,2,5,2" />
+        <tooltip>Show the items that match one requirement.</tooltip>
+        <script>function onSelect() window.filter(); end</script>
+      </comboboxc>
+      <sc_table_heading name="item_heading">
+        <bounds>54,212,148,19</bounds><sortcolumn>name</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="spell_heading">
+        <anchored height="19" width="210"><top offset="212" /><right offset="-190" /></anchored><sortcolumn>detail</sortcolumn>
+      </sc_table_heading>
+      <sc_table_heading name="price_heading">
+        <anchored height="19" width="87"><top offset="212" /><right offset="-98" /></anchored><sortcolumn>price</sortcolumn>
+      </sc_table_heading>
+      <windowlist name="results">
+        <anchored><top offset="236" /><left offset="26" /><right offset="-28" /><bottom offset="-152" /></anchored>
+        <frame name="groupbox" offset="3,3,3,3" />
+        <class>material_components_spell_shop_row</class><datasource/><skipempty />
+        <empty text="No matching items." font="list-empty" />
+      </windowlist>
+      <scrollbar><anchored to="results" /><target>results</target></scrollbar>
+      <label_page_info name="page_info">
+        <anchored height="20"><bottom offset="-124" /><left offset="78" /><right offset="-80" /></anchored>
+      </label_page_info>
+      <sc_page_start name="page_start" />
+      <sc_page_prev name="page_prev" />
+      <sc_page_next name="page_next" />
+      <sc_page_end name="page_end" />
+      <sc_table_search name="search">
+        <anchored height="20"><bottom offset="-89" /><left offset="49" /><right offset="-131" /></anchored>
+        <tooltip>Search items, spells, sources, requirements and visible unit prices. Press Enter to apply.</tooltip>
+      </sc_table_search>
+      <button_text_sm name="refresh_button">
+        <anchored height="20" width="85"><bottom offset="-89" /><right offset="-28" /></anchored>
+        <text>Refresh</text><script>function onButtonPress() window.refresh(); end</script>
+      </button_text_sm>
+      <stringcontrol name="purchase_summary">
+        <anchored height="20"><bottom offset="-58" /><left offset="29" /><right offset="-247" /></anchored>
+        <font>sheettext</font><color>FFF0E1CB</color><readonly /><nodrag />
+      </stringcontrol>
+      <label name="quantity_label">
+        <anchored height="20" width="67"><bottom offset="-58" /><right offset="-170" /></anchored>
+        <color>FFF0E1CB</color><static>Quantity</static>
+      </label>
+      <numbercontrol name="quantity">
+        <anchored height="20" width="43"><bottom offset="-58" /><right offset="-116" /></anchored>
+        <font>sheettext</font><frame name="fielddark" offset="5,2,5,2" /><min>1</min><max>100</max><nodrag />
+        <script>function onValueChanged() window.updatePurchase(); end</script>
+      </numbercontrol>
+      <button_text_sm name="buy">
+        <anchored height="20" width="76"><bottom offset="-58" /><right offset="-28" /></anchored>
+        <text>Buy</text><script>function onButtonPress() window.buySelection(); end</script>
+      </button_text_sm>
+      <stringcontrol name="notice">
+        <anchored height="28"><bottom offset="-22" /><left offset="29" /><right offset="-28" /></anchored>
+        <font>sheettext</font><color>FFF0E1CB</color><readonly /><nodrag />
+      </stringcontrol>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="material_components_spell_shop_row">
+    <sizelimits><minimum height="25" /></sizelimits>
+    <sheetdata>
+      <linkcontrol name="item_link">
+        <bounds>6,2,20,20</bounds><icon normal="button_link" pressed="button_link_down" />
+      </linkcontrol>
+      <stringcontrol name="item_name">
+        <anchored height="20"><top offset="3" /><left offset="29" /><right offset="-385" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <stringcontrol name="spell_name">
+        <anchored height="20" width="212"><top offset="3" /><right offset="-162" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <stringcontrol name="item_price">
+        <anchored height="20" width="82"><top offset="3" /><right offset="-74" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
+      </stringcontrol>
+      <button_text_sm name="pick">
+        <anchored height="18" width="61"><top offset="3" /><right offset="-11" /></anchored>
+        <text>Select</text>
+        <script>
+          local offerIndex;
+          function setOffer(index) offerIndex = index; end
+          function onButtonPress() window.windowlist.window.selectOffer(offerIndex); end
+        </script>
+      </button_text_sm>
+    </sheetdata>
+  </windowclass>
+</root>
