@@ -11,10 +11,21 @@ Download both files from the same [GitHub release](https://github.com/alperozisi
 1. Copy `SpellComponents.ext` to the `extensions` folder in your Fantasy Grounds data directory.
 2. Copy `SpellComponents.mod` to the `modules` folder in the same directory.
 3. Enable **Material Spell Components** in the campaign’s extension list before launching the campaign.
-4. In the campaign, open **Library → Modules**, load **Material Spell Components**, and allow player access. Players can load the shared module and open its book under **Library → Books**.
+4. **Load the module in each campaign.** As GM, open **Library → Modules → Activation**, find **Material Spell Components**, and click **Load**. Copying the `.mod` file only adds it to the module list.
 5. Load your campaign’s 2014 and/or 2024 spell and equipment modules. The shared catalogue links to matching records from loaded sources.
 
 After replacing the extension file, quit and reopen Fantasy Grounds so it loads the new package. Version 0.8.3 was playtested on Fantasy Grounds Unity 5.1.19.
+
+### Installing one package
+
+| Campaign setup | What you can use |
+| --- | --- |
+| Extension enabled, module missing or unloaded | Cast checks, the material picker, optional inventory deduction, and **Check Material Components** work with the character’s inventory. The catalogue and per-spell shop can use matching records from other loaded modules. The GM-enabled **Shop catalog** can still add basic component records from its built-in stock. The companion book and its dedicated item records, pictures, and links become available once you load the module. |
+| Module loaded, extension missing or disabled | Open the player book under **Library → Books** and browse or drag its item records into inventory using standard Fantasy Grounds controls. Track and remove components manually. The cast picker, inventory checklist, shop, and automatic consumption require the extension. |
+
+### Give players access
+
+We recommend sharing this spoiler-free module with players. As GM, set its player access to **Allow** (green check) in **Module Activation**. Have each player open **Library → Modules → Activation** and click **Load** for **Material Spell Components**. With the extension enabled, players can see what is missing in **Check Material Components** and open or drag a matching item into their inventory when its record is available. Players can also browse the book under **Library → Books**.
 
 ## Cast a spell
 
