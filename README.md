@@ -1,5 +1,7 @@
 # Material Components
 
+![Material Components artwork](extension/thumbnail.png)
+
 **Version 0.8.7 · Playtest · Fantasy Grounds Unity 5E**
 
 Track material components for 2014 (Legacy) and 2024 spells. The extension checks a character’s inventory when they cast, records consumed materials, and provides an inventory checklist. The player-shareable module adds a spoiler-free reference book and catalogue under **Library → Books**. Both packages display the name **Material Components** in Fantasy Grounds.
@@ -14,6 +16,14 @@ Quit Fantasy Grounds and download both files from the same [GitHub release](http
 4. **Load the module in each campaign.** As GM, open **Library → Modules → Activation**, find **Material Components**, and click **Load**. Copying the `.mod` file only adds it to the module list.
 5. Load your campaign’s 2014 and/or 2024 spell and equipment modules. The shared catalogue links to matching records from loaded sources.
 
+**Enable the extension** in **My Campaigns → Extensions**.
+
+![The checked Material Components entry in the Fantasy Grounds launcher](docs/screenshots/enable-extension.png)
+
+**Load the module** in **Library → Modules → Activation**. Search for **Components** to find the module card. Its green check indicates that players can load it.
+
+![Module Activation shows the Material Components card with Load and player access highlighted](docs/screenshots/module-activation.png)
+
 ### Installing one package
 
 | Campaign setup | What you can use |
@@ -25,13 +35,19 @@ Quit Fantasy Grounds and download both files from the same [GitHub release](http
 
 We recommend sharing this spoiler-free module with players. As GM, set its player access to **Allow** (green check) in **Module Activation**. Have each player open **Library → Modules → Activation** and click **Load** for **Material Components**. With the extension enabled, players can see what is missing in **Check Material Components** and open or drag a matching item into their inventory when its record is available. Players can also browse the book under **Library → Books**.
 
+![The Material Components book with its player guide and component catalogue](docs/screenshots/player-book.png)
+
 ## Cast a spell
 
 Use the character’s standard **Use Power** or **Cast** button. When materials need a selection, **Use Material Components** opens for that spell. The link at the top opens the spell record on the character’s **Actions** tab, including any edits made there.
 
+![The character sheet’s Actions tab with the native Use Power button and the Components button highlighted](docs/screenshots/actions-buttons.png)
+
 1. Select a requirement on the left. The right side lists matching inventory items and any usable focus or pouch. Hover over an unavailable item to see why it cannot be selected.
 2. Use **+** and **−** to select quantities. Double-click the quantity to type the selected amount. **Enter** applies the edit and **Esc** restores the previous amount. **Auto Select** fills the selections and leaves confirmation to you. **Refresh** rereads the inventory.
 3. A green check appears beside each satisfied requirement. Once every requirement is satisfied, choose **Use Materials** to approve the selection. **Cancel** or closing the picker returns to the character sheet without confirming.
+
+![Use Material Components shows the spell link, requirements on the left, inventory choices on the right, and Auto Select and Use Materials at the bottom](docs/screenshots/use-materials.png)
 
 **Remember reusable items** saves the selected inventory records and their locations for that spell. Moving the item or its container invalidates the remembered selection. Current equipment, hand availability, and focus eligibility are checked again. If remembered choices cover every requirement, the picker is skipped. Use `/msc forget` to clear your saved selections for this campaign.
 
@@ -97,6 +113,8 @@ For spells with variable costs, use **Units** to set the applicable quantity, su
 
 Open **Character Sheet → Inventory → Check Material Components**. The report lists the character’s spells with material requirements, grouped from cantrips through higher spell levels. **Casts from stock** uses the materials owned for one target or unit per casting. A satisfied spell with entirely reusable materials shows `∞`. A number followed by `+` is a confirmed minimum for pooled materials. `?` means the report could not resolve the spell’s material requirements.
 
+![The Check Material Components button above Equipment on the Inventory tab](docs/screenshots/inventory-button.png)
+
 | Color | Material status |
 | --- | --- |
 | Green | Enough material is equipped and reachable. |
@@ -105,11 +123,43 @@ Open **Character Sheet → Inventory → Check Material Components**. The report
 
 Each material row shows the quantity owned. Click its item link to open the record or drag the link to your inventory to record an acquisition. Click **Refresh** to recalculate after changing inventory or item locations.
 
+**Compact** (default) puts all three colors in one materials column. In this example, the diamond is ready, the rope is in a backpack, and the pearl is missing.
+
+![Compact inventory report with green, yellow, and red entries together under Material (quantity owned)](docs/screenshots/inventory-compact.png)
+
+**Wide** puts the same entries under **Ready**, **Retrieve or equip**, and **Missing**. Choose the layout under [Settings](#settings).
+
+![Wide inventory report with green diamonds under Ready, yellow rope under Retrieve or equip, and red pearl under Missing](docs/screenshots/inventory-wide.png)
+
 ## Find, buy, and exchange materials
 
-- **Items → Material Components** opens the shared catalogue with **Item**, **Price (gp)**, **Weight**, and **Spell** columns. One item can appear under several spells. Item and spell links open the corresponding records. A spell gets edition labels when both its 2014 and 2024 versions are listed. Generic weapon requirements are checked during casting. A qualifying ordinary or magical weapon can satisfy the requirement when it meets the spell’s type and value.
-- **Actions → Components → Shop for Spell** opens offers for a selected character spell. The GM enables buying under **Options → Material Components → Open component shop**. **Buy** debits the character’s standard Treasure coins and adds the item to the inventory. If an offer says **Ask GM for price**, the GM can set the price on a campaign item record. Where loaded sources provide an exact match, offers use the original standard gear or gemstone record.
-- In **Actions → Components**, switch to **Shop catalog** to browse the extension’s stocked components. Select a diamond denomination and use **Exchange Diamonds** to trade carried stones for equal value in other denominations. Diamond dust and whole diamonds are separate materials.
+### Browse the shared catalogue
+
+**Items → Material Components** opens the shared catalogue with **Item**, **Price (gp)**, **Weight**, and **Spell** columns. An item can appear under several spells. Item and spell links open the corresponding records. A spell gets edition labels when both its 2014 and 2024 versions are listed.
+
+![The Material Components button in the Items toolbar](docs/screenshots/items-button.png)
+
+![Items – Material Components shows linked item records, prices in gp, weights, and linked spells](docs/screenshots/shared-catalogue.png)
+
+Generic weapon requirements are checked during casting. A qualifying ordinary or magical weapon can satisfy the requirement when it meets the spell’s type and value.
+
+### Shop from the character sheet
+
+The GM enables buying under **Options → Material Components → Open component shop**. From the character’s **Actions → Components** window, select a spell and click **Shop for Spell**.
+
+![The Components window with Select beside Revivify and Shop for Spell highlighted](docs/screenshots/shop-entry.png)
+
+The **Shop for Spell Materials** window shows qualifying items and their unit prices. Select an offer, enter a quantity, and click **Buy**. This debits the character’s standard Treasure coins and adds the item to the inventory.
+
+![Revivify (2024) purchase list with Diamond (300 gp) selected and the Buy button available](docs/screenshots/shop-for-spell.png)
+
+If an offer says **Ask GM for price**, the GM can set the price on a campaign item record. Where loaded sources provide an exact match, offers use the original standard gear or gemstone record.
+
+Switch to **Shop catalog** to browse the general stock. Select a diamond denomination and use **Exchange Diamonds** to trade carried stones for equal value in other denominations. Diamond dust and whole diamonds are separate materials.
+
+![Shop catalog lists available components and shows Buy and Exchange Diamonds for the selected diamond](docs/screenshots/shop-catalog.png)
+
+### Search and item details
 
 In the shared catalogue and inventory checklist, the **Search** field applies a case-insensitive search across columns when you press **Enter**. Right-click the field to clear the filter. Click a heading to sort, then click it again to reverse the order. The checklist sorts within spell-level groups.
 
@@ -120,6 +170,8 @@ Weights are in pounds per unit. Standard equipment uses its source weight. Dedic
 ## Settings
 
 Open **Options → Material Components**. GM settings apply to the entire campaign. Per-user settings apply only to the person who changes them, whether they are a player or the GM.
+
+![The Fantasy Grounds Options window with the Material Components settings expanded and Compact selected](docs/screenshots/options.png)
 
 | Setting | Default | Scope | Effect |
 | --- | --- | --- | --- |
