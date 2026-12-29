@@ -20,9 +20,9 @@ Quit Fantasy Grounds and download both files from the same [GitHub release](http
 
 ![The checked Material Components entry in the Fantasy Grounds launcher](docs/screenshots/enable-extension.png)
 
-**Load the module** in **Library → Modules → Activation**. Search for **Components** to find the module card. Its green check indicates that players can load it.
+**Load the module** in **Library → Modules → Activation**. Search for **Components** to find the module card. Click the player access icon on the module card until it shows the green **A**. This loads the module for players when they join.
 
-![Module Activation shows the Material Components card with Load and player access highlighted](docs/screenshots/module-activation.png)
+![Module Activation shows the Material Components card with the GM’s Load button and the green Automatic A highlighted](docs/screenshots/module-activation.png)
 
 ### Troubleshoot an incomplete installation
 
@@ -30,11 +30,19 @@ Quit Fantasy Grounds and download both files from the same [GitHub release](http
 | --- | --- | --- |
 | The cast picker and **Check Material Components** work, but the **Material Components** book and its illustrated item records are missing. The shop may still show some items. | The extension is active, but the companion module is missing or unloaded. | If **Material Components** is missing from **Library → Modules → Activation**, quit Fantasy Grounds and place `MaterialComponents.mod` in the `modules` folder. Open the campaign, find the module in **Activation**, and click **Load**. |
 | The book opens under **Library → Books**, but **Check Material Components** is missing from **Inventory** and casts follow the regular Fantasy Grounds flow. | The module is loaded, but the extension is missing or disabled for this campaign. | Return to **My Campaigns** and select the campaign. If **Material Components** is missing from **Extensions**, quit Fantasy Grounds and place `MaterialComponents.ext` in the `extensions` folder. Enable **Material Components** in the campaign’s extension list and launch the campaign. |
-| The GM can open the book, but a player cannot see it under **Library → Books**. | The player does not have module access or has yet to load it. | As GM, set the module’s access to **Allow** (green check) in **Module Activation**. Have the player click **Load** for **Material Components** in their own **Module Activation** window. |
+| The GM can open the book, but a player cannot see it under **Library → Books**. | The player does not have module access or has yet to load it. | In **Module Activation**, set access to the green **A** and have the player rejoin. With the green check selected, the player needs to click **Load** in their own **Module Activation** window. |
 
 ### Give players access
 
-We recommend sharing this spoiler-free module with players. As GM, set its player access to **Allow** (green check) in **Module Activation**. Have each player open **Library → Modules → Activation** and click **Load** for **Material Components**. With the extension enabled, players can see what is missing in **Check Material Components** and open or drag a matching item into their inventory when its record is available. Players can also browse the book under **Library → Books**.
+In **Module Activation**, we recommend the green **A** for this spoiler-free module. The GM still clicks **Load** to load the module in their own session.
+
+| Player access icon | What players experience |
+| --- | --- |
+| Red **X** · Blocked | Players cannot load the module. |
+| Green **✓** · Manual | Players can load the module by clicking **Load** in their own **Library → Modules → Activation** window. |
+| Green **A** · Automatic | The module loads automatically when players join the campaign. |
+
+Once the module is loaded, players can browse it under **Library → Books**. With the extension enabled, players can use **Check Material Components** to see what’s missing and open or drag available item records into their inventory.
 
 ![The Material Components book with its player guide and component catalogue](docs/screenshots/player-book.png)
 
