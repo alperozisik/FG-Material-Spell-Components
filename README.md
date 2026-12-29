@@ -24,12 +24,13 @@ Quit Fantasy Grounds and download both files from the same [GitHub release](http
 
 ![Module Activation shows the Material Components card with Load and player access highlighted](docs/screenshots/module-activation.png)
 
-### Installing one package
+### Troubleshoot an incomplete installation
 
-| Campaign setup | What you can use |
-| --- | --- |
-| Extension enabled, module missing or unloaded | Cast checks, the material picker, optional inventory deduction, and **Check Material Components** work with the character’s inventory. The catalogue and per-spell shop can use matching records from other loaded modules. The GM-enabled **Shop catalog** can still add basic component records from its built-in stock. The companion book and its dedicated item records, pictures, and links become available once you load the module. |
-| Module loaded, extension missing or disabled | Open the player book under **Library → Books** and browse or drag its item records into inventory using standard Fantasy Grounds controls. Track and remove components manually. The cast picker, inventory checklist, shop, and automatic consumption require the extension. |
+| What you see | Likely cause | How to fix it |
+| --- | --- | --- |
+| The cast picker and **Check Material Components** work, but the **Material Components** book and its illustrated item records are missing. The shop may still show some items. | The extension is active, but the companion module is missing or unloaded. | If **Material Components** is missing from **Library → Modules → Activation**, quit Fantasy Grounds and place `MaterialComponents.mod` in the `modules` folder. Open the campaign, find the module in **Activation**, and click **Load**. |
+| The book opens under **Library → Books**, but **Check Material Components** is missing from **Inventory** and casts follow the regular Fantasy Grounds flow. | The module is loaded, but the extension is missing or disabled for this campaign. | Return to **My Campaigns** and select the campaign. If **Material Components** is missing from **Extensions**, quit Fantasy Grounds and place `MaterialComponents.ext` in the `extensions` folder. Enable **Material Components** in the campaign’s extension list and launch the campaign. |
+| The GM can open the book, but a player cannot see it under **Library → Books**. | The player does not have module access or has yet to load it. | As GM, set the module’s access to **Allow** (green check) in **Module Activation**. Have the player click **Load** for **Material Components** in their own **Module Activation** window. |
 
 ### Give players access
 
