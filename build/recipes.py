@@ -191,6 +191,34 @@ NOTES = {
     "Contingency": "Confirm the statuette depicts the caster and remains on their person.",
 }
 
+# Ingredients shown under their inventory item in the report. An ingredient
+# inherits the stock of its assembled component and has no separate minimum.
+REPORT_CONTENTS = {
+    "aberrant-vial": ["pickled tentacle", "eyeball"],
+    "bloody-vial": ["blood"],
+    "chalking-kit": ["rare chalks", "gem-infused ink"],
+    "clay-mix": ["clay", "ash", "mandrake root"],
+    "diamond-hourglass": ["diamond dust"],
+    "diamond-incense": ["incense", "powdered diamond"],
+    "elemental-vial": ["air", "pebble", "ash", "water"],
+    "encased-eyeball": ["undead eyeball"],
+    "familiar-kit": ["charcoal", "incense", "herbs"],
+    "forbiddance-kit": ["holy water", "rare incense", "powdered ruby"],
+    "gilded-acorn": ["feather", "tuft of fur", "fish tail"],
+    "guarding-kit": ["incense", "brimstone", "oil", "knotted string", "umber hulk blood"],
+    "hallow-kit": ["herbs", "oils", "incense"],
+    "magic-circle-salt": ["salt", "powdered silver"],
+    "mixed-gem-dust": ["diamond dust", "emerald dust", "ruby dust", "sapphire dust"],
+    "oils-unguents": ["rare oils", "unguents"],
+    "ritual-offering": ["incense", "sacrificial offering"],
+    "ruby-vial": ["humanoid blood"],
+    "sacred-reliquary": ["sacred relic"],
+    "silver-iron": ["powdered silver", "powdered iron"],
+    "symbol-mixture": ["mercury", "phosphorus", "powdered diamond", "powdered opal"],
+    "tear-gem": ["tears"],
+    "true-seeing-ointment": ["mushroom powder", "saffron", "fat"],
+}
+
 # Shop denominations in gp, with a size comparison and an estimated weight in pounds.
 # None uses the native FG item. Whole gemstones are never split while casting.
 DIAMONDS = {

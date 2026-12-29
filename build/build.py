@@ -8,7 +8,7 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 
-from recipes import DIAMONDS, ITEMS, LEGACY, NOTES, RECIPES, STANDARD_GEAR
+from recipes import DIAMONDS, ITEMS, LEGACY, NOTES, RECIPES, REPORT_CONTENTS, STANDARD_GEAR
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = "Material Components"
@@ -295,6 +295,7 @@ def package():
             out.write(f"  [{lua(key)}] = {lua(record)},\n")
         out.write("}\n")
         out.write("kinds = " + lua({norm(info[0]): key for key, info in sorted(ITEMS.items())}) + "\n")
+        out.write("reportContents = " + lua(REPORT_CONTENTS) + "\n")
     with (release / "source-audit.csv").open("w", encoding="utf-8-sig", newline="") as out:
         w = csv.writer(out)
         w.writerow(("5e.tools Source", "Edition", "Spell", "Page", "Requirements", "GM Note", "Reprinted As"))

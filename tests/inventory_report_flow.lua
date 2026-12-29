@@ -116,3 +116,44 @@ local partial = rows["Revivify 2014"];
 assert(partial.casts == 0 and partial.refs[1].count == 2 and partial.refs[1].status == "missing");
 print("Traffic lights distinguish stocked, accessible and insufficient materials, including mixed-value diamonds");
 
+power("id-00009", "Summon Beast", "2014", 2, "V, S, M (a feather, tuft of fur, and fish tail inside a gilded acorn worth at least 200 gp)");
+power("id-00010", "Summon Beast", "2024", 2, "V, S, M (a feather, tuft of fur, and fish tail inside a gilded acorn worth 200+ GP)");
+power("id-00011", "Hold Person", "2014", 2, "V, S, M (a small, straight piece of iron)");
+power("id-00012", "Gentle Repose", "2024", 2, "V, S, M (2 Copper Pieces, which the spell consumes)");
+owned("feather", "Feather", "", 0, 3);
+ordered, rows = report();
+local beast = rows["Summon Beast 2014"];
+assert(#beast.refs == 4 and beast.casts == 0 and beast.refs[2].count == 0);
+assert(rows["Hold Person 2014"].refs[1].label == "a small, straight piece of iron");
+local acorn = owned("acorn", "Filled Gilded Acorn", "gilded-acorn", 20000, 2);
+DB.setValue(acorn, "carried", "number", 2);
+ordered, rows = report();
+for _, version in ipairs({ "2014", "2024" }) do
+  beast = rows["Summon Beast " .. version];
+  assert(beast.casts == math.huge and #beast.refs == 4 and beast.refs[1].priced);
+  for index, ingredient in ipairs({ "feather", "tuft of fur", "fish tail" }) do
+    local ref = beast.refs[index + 1];
+    assert(ref.label:find(ingredient, 1, true) and ref.count == 2 and ref.status == "ready" and not ref.priced);
+    assert(ref.path == DB.getPath(acorn) and ref.tooltip:find("assembled component", 1, true));
+  end
+end
+local function search(query, hidden)
+  return SpellComponentsInventoryReport.filterRows(ordered, query, "spell", false, hidden);
+end
+assert(#search("fish tail", false) == 2 and #search("fish tail", true) == 0);
+assert(#search("Fireball", false) == 1 and #search("Fireball", true) == 0);
+assert(#search("gentle repose", true) == 1);
+local visible = search("summon beast", true);
+assert(#visible == 2 and #visible[1].refs == 1 and visible[1].casts == math.huge);
+assert(#search("summon beast", false)[1].refs == 4);
+assert(#search("clone", true)[1].refs == 2 and search("clone", true)[1].casts == rows["Clone 2024"].casts);
+GlobalRegistry = {};
+assert(not SpellComponentsInventoryReport.getHideZeroCost());
+SpellComponentsInventoryReport.setHideZeroCost(true);
+Session.IsHost = false;
+assert(not SpellComponentsInventoryReport.getHideZeroCost());
+SpellComponentsInventoryReport.setHideZeroCost(false);
+Session.IsHost = true;
+assert(SpellComponentsInventoryReport.getHideZeroCost());
+GlobalRegistry = nil;
+print("Both Summon Beast editions show the complete acorn and its ingredients; the local filter affects display and search only");

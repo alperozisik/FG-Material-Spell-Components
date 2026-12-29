@@ -124,6 +124,8 @@ For spells with variable costs, use **Units** to set the applicable quantity, su
 
 Open **Character Sheet → Inventory → Check Material Components**. The report lists the character’s spells with material requirements, grouped from cantrips through higher spell levels. Click a spell name or its link icon to open the character’s copy from **Actions**, including any edits made there. **Casts from stock** uses the materials owned for one target or unit per casting. A satisfied spell with entirely reusable materials shows `∞`. A number followed by `+` is a confirmed minimum for pooled materials. `?` means the report could not resolve the spell’s material requirements.
 
+The report includes materials with no specified price. Indented ingredients belong to the item above them and use its stock count. For example, a **Filled Gilded Acorn** supplies the feather, fur, and fish tail for **Summon Beast**. **Hide 0 cost materials** starts unchecked and saves your choice locally, separately for GM and player use. When checked, it hides unpriced lines and spells that have only unpriced materials. Casts from stock still checks every requirement.
+
 ![The Check Material Components button above Equipment on the Inventory tab](docs/screenshots/inventory-button.png)
 
 | Color | Material status |
@@ -134,13 +136,17 @@ Open **Character Sheet → Inventory → Check Material Components**. The report
 
 Each material row shows the quantity owned. Click its item link to open the record or drag the link to your inventory to record an acquisition. Click **Refresh** to recalculate after changing inventory or item locations.
 
-**Compact** (default) puts all three colors in one materials column. In this example, the diamond is ready, the rope is in a backpack, and the pearl is missing.
+**Compact** (default) puts all three colors in one materials column. In this example, the filled acorn is ready, the rope is in a backpack, and the pearl is missing. **Summon Beast** is centered beside the four material lines.
 
-![Compact inventory report with green, yellow, and red entries together under Material (quantity owned)](docs/screenshots/inventory-compact.png)
+![Compact inventory report showing all four Summon Beast lines and the unchecked Hide 0 cost materials box](docs/screenshots/inventory-compact.png)
 
 **Wide** puts the same entries under **Ready**, **Retrieve or equip**, and **Missing**. Choose the layout under [Settings](#settings).
 
 ![Wide inventory report with green diamonds under Ready, yellow rope under Retrieve or equip, and red pearl under Missing](docs/screenshots/inventory-wide.png)
+
+Select **Hide 0 cost materials** to focus on priced requirements. The **Summon Beast** row then shows the 200 gp acorn, and rows such as **Fireball** are hidden.
+
+![Inventory report with Hide 0 cost materials checked and only priced materials visible](docs/screenshots/inventory-priced.png)
 
 ## Find, buy, and exchange materials
 

@@ -26,7 +26,7 @@
 
   <template name="sc_inventory_material_link">
     <linkcontrol>
-      <anchored width="20" height="20"><top offset="2" /><left offset="365" /></anchored>
+      <anchored width="20" height="20"><top offset="2" /><left /></anchored>
       <icon normal="button_link" pressed="button_link_down" />
       <tooltip>Open the item or drag it to Inventory.</tooltip>
     </linkcontrol>
@@ -34,7 +34,7 @@
 
   <template name="sc_inventory_material_text">
     <stringcontrol>
-      <anchored height="21" width="260"><top offset="3" /><left offset="389" /></anchored>
+      <anchored height="21" width="260"><top offset="3" /><left offset="24" /></anchored>
       <font>sheettext</font><readonly />
       <script>
         local link;
@@ -98,9 +98,27 @@
       </windowlist>
       <scrollbar><anchored to="spells_list" /><target>spells_list</target></scrollbar>
       <stringcontrol name="status">
-        <anchored height="20"><bottom offset="-54" /><left offset="28" /><right offset="-29" /></anchored>
+        <anchored height="20"><bottom offset="-54" /><left offset="28" /><right offset="-224" /></anchored>
         <font>sheettext</font><readonly /><nodrag />
       </stringcontrol>
+      <buttonc_checkbox name="hide_zero_cost">
+        <anchored height="18" width="18"><bottom offset="-55" /><right offset="-194" /></anchored>
+        <tooltip>Hide materials with no specified price. Casts from stock still accounts for every requirement.</tooltip>
+        <script>function onValueChanged() window.updateCostFilter(); end</script>
+      </buttonc_checkbox>
+      <label name="hide_zero_cost_label">
+        <anchored height="20" width="161"><bottom offset="-54" /><right offset="-29" /></anchored>
+        <static>Hide 0 cost materials</static>
+        <tooltip>Hide materials with no specified price. Casts from stock still accounts for every requirement.</tooltip>
+        <script>
+          function onClickDown() return true; end
+          function onClickRelease()
+            local checkbox = window.hide_zero_cost;
+            checkbox.setValue(1 - checkbox.getValue());
+            return true;
+          end
+        </script>
+      </label>
       <sc_table_search name="search">
         <anchored height="20"><bottom offset="-25" /><left offset="47" /><right offset="-140" /></anchored>
         <tooltip>Search spell names, levels, casts, materials, quantities and status. Press Enter to apply.</tooltip>
@@ -121,11 +139,13 @@
         <frame name="headerref" /><font>reference-groupdesc</font><center /><readonly /><nodrag /><invisible />
       </stringcontrol>
       <linkcontrol name="spell_link">
-        <bounds>2,2,20,20</bounds><icon normal="button_link" pressed="button_link_down" /><invisible />
+        <anchored width="20" height="20"><top offset="2" /><left offset="2" /></anchored>
+        <icon normal="button_link" pressed="button_link_down" /><invisible />
         <tooltip>Open this spell from the character’s Actions tab.</tooltip>
       </linkcontrol>
       <stringcontrol name="spell_name">
-        <bounds>25,3,209,21</bounds><font>sheettext</font><readonly /><nodrag />
+        <anchored width="209" height="21"><top offset="3" /><left offset="25" /></anchored>
+        <font>sheettext</font><readonly /><nodrag />
         <script>
           function onClickDown() return window.spell_link.isVisible(); end
           function onClickRelease()
@@ -134,8 +154,19 @@
         </script>
       </stringcontrol>
       <stringcontrol name="casts">
-        <bounds>235,3,115,21</bounds><font>sheetlabel</font><center /><readonly /><nodrag />
+        <anchored width="115" height="21"><top offset="3" /><left offset="235" /></anchored>
+        <font>sheetlabel</font><center /><readonly /><nodrag />
       </stringcontrol>
+      <windowlist name="materials">
+        <anchored height="25"><top /><left offset="365" /><right /></anchored>
+        <class>material_components_inventory_material_row</class><datasource/><skipempty /><noscroll /><invisible />
+      </windowlist>
+    </sheetdata>
+  </windowclass>
+
+  <windowclass name="material_components_inventory_material_row">
+    <sizelimits><minimum height="25" /></sizelimits>
+    <sheetdata>
       <sc_inventory_material_link name="item_link" />
       <sc_inventory_material_text name="material" />
       <sc_inventory_material_link name="stored_link" />

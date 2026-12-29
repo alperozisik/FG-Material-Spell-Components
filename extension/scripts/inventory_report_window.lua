@@ -1,6 +1,7 @@
 local ON_LIGHT = { ready = "FF176A36", stored = "FF805900", missing = "FFAD2121" };
 local ON_DARK = { ready = "FF78DDA2", stored = "FFF2CB61", missing = "FFFF8C88" };
 local MATERIAL_X = 365;
+local LINE_HEIGHT = 25;
 local COMPACT_WIDTH, WIDE_WIDTH = 840, 1220;
 local CELL_CONTROLS = {
   { text = "material", link = "item_link" },
@@ -36,10 +37,12 @@ function layoutColumns()
     setLeft(headings[index], left + 59);
     headings[index].setAnchoredWidth(math.max(1, math.min(200, cellWidth - 6)));
     local cell = CELL_CONTROLS[index];
-    for _, row in ipairs(spells_list.getWindows()) do
-      setLeft(row[cell.link], left);
-      setLeft(row[cell.text], left + 24);
-      row[cell.text].setAnchoredWidth(math.max(1, cellWidth - 28));
+    for _, spellRow in ipairs(spells_list.getWindows()) do
+      for _, row in ipairs(spellRow.materials.getWindows()) do
+        setLeft(row[cell.link], left - MATERIAL_X);
+        setLeft(row[cell.text], left - MATERIAL_X + 24);
+        row[cell.text].setAnchoredWidth(math.max(1, cellWidth - 28));
+      end
     end
   end
 end
@@ -59,9 +62,15 @@ local function changeLayout()
 end
 
 function onInit()
+  hide_zero_cost.setValue(SpellComponentsInventoryReport.getHideZeroCost() and 1 or 0);
   changeLayout();
   OptionsManager.registerCallback("SCMP_REPORT_LAYOUT", changeLayout);
   refresh();
+end
+
+function updateCostFilter()
+  SpellComponentsInventoryReport.setHideZeroCost(hide_zero_cost.getValue() == 1);
+  filter();
 end
 
 function onClose()
@@ -121,7 +130,9 @@ end
 
 function filter()
   if not spells then return; end
-  local matches = SpellComponentsInventoryReport.filterRows(spells, search.getAppliedQuery(), sortColumn, descending);
+  local query = search.getAppliedQuery();
+  local hideFree = hide_zero_cost.getValue() == 1;
+  local matches = SpellComponentsInventoryReport.filterRows(spells, query, sortColumn, descending, hideFree);
   local colors = themeColors();
   layOut = false;
   renderHeadings();
@@ -131,26 +142,29 @@ function filter()
     if spell.level ~= level then
       level = spell.level;
       local heading = spells_list.createWindow();
-      renderCells(heading, {}, colors);
       heading.group_title.setVisible(true);
       heading.group_title.setValue(level == 0 and "Cantrips" or (level < 0 and "Other" or ("Level " .. level)));
     end
     local columns = materialColumns(spell);
     local height = 0;
     for _, column in ipairs(columns) do height = math.max(height, #column); end
+    local row = spells_list.createWindow();
+    row.spell_name.setValue(SpellComponentsInventoryReport.spellText(spell));
+    row.spell_link.setValue("power", spell.path);
+    row.spell_link.setVisible(true);
+    row.casts.setValue(SpellComponentsInventoryReport.castText(spell));
+    if not spell.exact then row.casts.setTooltipText("At least this many casts can be made from these mixed stacks."); end
+    if spell.casts == 0 then row.casts.setColor(colors.missing); end
+    local offset = math.floor((height - 1) * LINE_HEIGHT / 2);
+    row.spell_link.setAnchor("top", nil, "top", "absolute", offset + 2);
+    row.spell_name.setAnchor("top", nil, "top", "absolute", offset + 3);
+    row.casts.setAnchor("top", nil, "top", "absolute", offset + 3);
+    row.materials.setAnchoredHeight(LINE_HEIGHT * height);
+    row.materials.setVisible(true);
     for index = 1, height do
-      local row = spells_list.createWindow();
-      if index == 1 then
-        row.spell_name.setValue(SpellComponentsInventoryReport.spellText(spell));
-        row.spell_link.setValue("power", spell.path);
-        row.spell_link.setVisible(true);
-        row.casts.setValue(SpellComponentsInventoryReport.castText(spell));
-        if not spell.exact then row.casts.setTooltipText("At least this many casts can be made from these mixed stacks."); end
-        if spell.casts == 0 then row.casts.setColor(colors.missing); end
-      end
       local materials = {};
       for column, items in ipairs(columns) do materials[column] = items[index]; end
-      renderCells(row, materials, colors);
+      renderCells(row.materials.createWindow(), materials, colors);
     end
   end
   layOut = true;
@@ -158,6 +172,7 @@ function filter()
   local message = wide and "Material quantities are shown in parentheses."
     or "Green = ready   ·   Yellow = retrieve or equip   ·   Red = insufficient stock";
   if #spells == 0 then message = "No spells with material components on this character.";
+  elseif #matches == 0 and hideFree and query == "" then message = "No spells with priced material requirements.";
   elseif #matches == 0 then message = "No spells match the search."; end
   status.setValue(message);
 end

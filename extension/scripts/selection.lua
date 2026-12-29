@@ -16,7 +16,10 @@ local function freeGroups(raw)
   if raw ~= "" and not raw:find("%f[%a]or%f[%A]") and not raw:find("[;()]")
       and not raw:find(" contain") and not raw:find(" inside ")
       and not raw:find(" worth ") then
-    local cleaned = raw:gsub(", and ", "|"):gsub(" and ", "|"):gsub(", ", "|");
+    local cleaned = raw;
+    if raw:find(" and ", 1, true) then
+      cleaned = raw:gsub(", and ", "|"):gsub(" and ", "|"):gsub(", ", "|");
+    end
     for part in cleaned:gmatch("[^|]+") do
       table.insert(groups, { { kind = "free", cp = 0, qty = 1, flags = "", label = part, name = materialName(part) } });
     end

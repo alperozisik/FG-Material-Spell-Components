@@ -289,8 +289,9 @@ local function inventoryReportQA(shopper)
       if row.spell_name.getValue():match("^Snare") then return row; end
     end
   end
-  local row = assert(snareRow(), "Snare is absent from the report");
-  local before = tonumber(row.casts.getValue());
+  local snare = assert(snareRow(), "Snare is absent from the report");
+  local before = tonumber(snare.casts.getValue());
+  local row = snare.materials.getWindows()[1];
   local kind, class, record;
   local drag = {
     setType = function(value) kind = value; end,
@@ -324,7 +325,8 @@ local function inventoryReportQA(shopper)
     OptionsManager.setOption("SCMP_REPORT_LAYOUT", "wide");
     rows = report.spells_list.getWindows();
     assert(report.stored_heading.isVisible() and report.missing_heading.isVisible(), "Wide did not show all material headings");
-    assert(rows[2].missing_material.isVisible() and not rows[2].material.isVisible(), "Missing material was not in its Wide column");
+    local material = rows[2].materials.getWindows()[1];
+    assert(material.missing_material.isVisible() and not material.material.isVisible(), "Missing material was not in its Wide column");
     report.missing_heading.onButtonPress();
   end);
   OptionsManager.setOption("SCMP_REPORT_LAYOUT", previous);

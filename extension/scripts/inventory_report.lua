@@ -120,6 +120,21 @@ local function referenceFor(ctx, term, records, owned)
   return owned[1];
 end
 
+local function appendMaterial(refs, term, stock, reference, label, details)
+  local path = reference and reference.id;
+  local referenceHint = reference and ("Item reference: " .. reference.name .. ". Drag to Inventory.")
+    or "Load an item source with the matching equipment to get a reference.";
+  local priced = term.cp > 0 or term.kind == "coin-cp" or term.kind == "coin-gp";
+  table.insert(refs, { label = label, count = stock.count, status = stock.status, path = path, priced = priced,
+    tooltip = details .. referenceHint });
+  local contents = SpellComponentsData.reportContents[term.kind] or {};
+  local parent = SpellComponentsSelection.termText(term, 1);
+  for _, ingredient in ipairs(contents) do
+    table.insert(refs, { label = "    - " .. ingredient, count = stock.count, status = stock.status, path = path, priced = false,
+      tooltip = ("Included in %s. The quantity is for the assembled component. "):format(parent) .. details .. referenceHint });
+  end
+end
+
 local function spellReport(power, char, records, name, level)
   local ctx = SpellComponentsSelection.build(power, char, { units = 1, ignoreAll = true });
   local result = { name = name, path = DB.getPath(power), level = level, refs = {}, casts = math.huge, exact = true };
@@ -153,9 +168,7 @@ local function spellReport(power, char, records, name, level)
       if stock.status == "stored" and stock.blocked then
         details = details .. "Retrieve or equip: " .. stock.blocked .. ". ";
       end
-      table.insert(result.refs, { label = label, count = stock.count, status = stock.status, path = reference and reference.id,
-        tooltip = details .. (reference and ("Item reference: " .. reference.name .. ". Drag to Inventory.")
-          or "Load an item source with the matching equipment to get a reference.") });
+      appendMaterial(result.refs, term, stock, reference, label, details);
     end
     result.casts = math.min(result.casts, groupCasts);
     result.exact = result.exact and exact;
@@ -222,19 +235,35 @@ local function sortValue(spell, column)
   return first;
 end
 
-function filterRows(spells, query, column, descending)
+local function pricedView(spell)
+  if spell.problem then return spell; end
+  local refs = {};
+  for _, material in ipairs(spell.refs) do
+    if material.priced then table.insert(refs, material); end
+  end
+  if #refs == 0 then return nil; end
+  local filtered = {};
+  for key, value in pairs(spell) do filtered[key] = value; end
+  filtered.refs = refs;
+  return filtered;
+end
+
+function filterRows(spells, query, column, descending, hideZeroCost)
   local words = SpellComponentsTable.terms(query);
   local result = {};
   for index, spell in ipairs(spells) do
-    local fields = { spellText(spell), castText(spell), "level " .. spell.level, spell.problem or "" };
-    if spell.level == 0 then table.insert(fields, "cantrip"); end
-    if not spell.problem and spell.casts == math.huge then table.insert(fields, "unlimited infinity"); end
-    for _, material in ipairs(spell.refs) do
-      table.insert(fields, materialText(material));
-      table.insert(fields, STATUS_WORDS[material.status] or "");
-    end
-    if SpellComponentsTable.matches(words, fields) then
-      table.insert(result, { spell = spell, index = index, key = sortValue(spell, column) });
+    if hideZeroCost then spell = pricedView(spell); end
+    if spell then
+      local fields = { spellText(spell), castText(spell), "level " .. spell.level, spell.problem or "" };
+      if spell.level == 0 then table.insert(fields, "cantrip"); end
+      if not spell.problem and spell.casts == math.huge then table.insert(fields, "unlimited infinity"); end
+      for _, material in ipairs(spell.refs) do
+        table.insert(fields, materialText(material));
+        table.insert(fields, STATUS_WORDS[material.status] or "");
+      end
+      if SpellComponentsTable.matches(words, fields) then
+        table.insert(result, { spell = spell, index = index, key = sortValue(spell, column) });
+      end
     end
   end
   if column then
@@ -247,6 +276,18 @@ function filterRows(spells, query, column, descending)
   end
   for index, row in ipairs(result) do result[index] = row.spell; end
   return result;
+end
+
+function getHideZeroCost()
+  local preferences = GlobalRegistry and GlobalRegistry.materialComponentsHideZeroCost;
+  return preferences ~= nil and preferences[Session.IsHost and "gm" or "player"] == 1;
+end
+
+function setHideZeroCost(checked)
+  if not GlobalRegistry then return; end
+  local preferences = GlobalRegistry.materialComponentsHideZeroCost or {};
+  preferences[Session.IsHost and "gm" or "player"] = checked and 1 or 0;
+  GlobalRegistry.materialComponentsHideZeroCost = preferences;
 end
 
 function open(char)
