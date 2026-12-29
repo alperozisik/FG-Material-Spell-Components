@@ -124,7 +124,9 @@ For spells with variable costs, use **Units** to set the applicable quantity, su
 
 Open **Character Sheet → Inventory → Check Material Components**. The report lists the character’s spells with material requirements, grouped from cantrips through higher spell levels. Click a spell name or its link icon to open the character’s copy from **Actions**, including any edits made there. **Casts from stock** uses the materials owned for one target or unit per casting. A satisfied spell with entirely reusable materials shows `∞`. A number followed by `+` is a confirmed minimum for pooled materials. `?` means the report could not resolve the spell’s material requirements.
 
-The report includes materials with no specified price. Indented ingredients belong to the item above them and use its stock count. For example, a **Filled Gilded Acorn** supplies the feather, fur, and fish tail for **Summon Beast**. **Hide 0 cost materials** starts unchecked and saves your choice locally, separately for GM and player use. When checked, it hides unpriced lines and spells that have only unpriced materials. Casts from stock still checks every requirement.
+The report includes materials with no specified price. Ingredients have their own stock rows and link to their own item records when available. Loose materials count as owned. To prepare your own reusable component, set each ingredient's **Location** to the exact inventory name of the container and make sure the container is **Equipped** before casting. A **Filled Gilded Acorn** or **Filled Gold-Inlaid Vial** from the catalogue already supplies its contents. For recipes that use a prepared mixture or kit, the ingredient rows show what goes into the kit and casting uses the prepared item.
+
+**Hide 0 cost materials** starts unchecked and saves your choice locally, separately for GM and player use. When checked, it hides unpriced lines and spells that have only unpriced materials. Casts from stock still checks every requirement.
 
 ![The Check Material Components button above Equipment on the Inventory tab](docs/screenshots/inventory-button.png)
 

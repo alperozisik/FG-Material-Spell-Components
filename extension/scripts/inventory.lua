@@ -115,7 +115,15 @@ local function ropeDetails(item, name)
   if STANDARD_ROPE[SpellComponentsRules.normalize(base)] then return 50, base; end
 end
 
-local function kindFor(item, name, feet)
+local function materialBase(name)
+  local base = name:gsub("%s*%-%>%s*.+$", ""):gsub("%s*→%s*.+$", "");
+  local empty = base:match("^empty%s+") ~= nil or base:match("%s*%(empty%)%s*$") ~= nil;
+  base = base:gsub("^empty%s+", ""):gsub("%s*%(empty%)%s*$", "");
+  base = base:gsub("%s*%([%d,.]+%s*[cgsep]p%)%s*$", ""):gsub("%s*%([%d,.]+%s*gb%)%s*$", "");
+  return SpellComponentsRules.normalize(base), empty;
+end
+
+local function kindFor(item, name, feet, materialName)
   local kind = DB.getValue(item, "sc_kind", "");
   local category = lower(DB.getValue(item, "type", "") .. " " .. DB.getValue(item, "subtype", ""));
   local properties = lower(DB.getValue(item, "properties", ""));
@@ -142,7 +150,7 @@ local function kindFor(item, name, feet)
   end
   if compact:find("^crystalball") or compact == "silvermirror" or compact == "holywaterfont" then return "scrying-focus"; end
   if name:match("^book of ") or name:match("^tome of ") or name:match("^manual of ") then return "book"; end
-  local known = SpellComponentsData.kinds[compact];
+  local known = SpellComponentsData.kinds[materialName] or SpellComponentsData.containerAliases[materialName];
   if known then return known; end
   if compact:find("^whitepearl") then return "white-pearl"; end
   if compact:find("^blackonyx") then return "black-onyx"; end
@@ -284,10 +292,11 @@ function describeItem(node)
   local name = DB.getValue(node, "name", "");
   local short = lower(name);
   local feet, ropeName = ropeDetails(node, name);
+  local materialName, empty = materialBase(short);
   local row = {
     id = DB.getPath(node), node = node, name = name, key = DB.getValue(node, "sc_key", ""),
-    kind = kindFor(node, short, feet), value = valueFor(node, name), ropeFeet = feet, ropeName = ropeName,
-    normalName = SpellComponentsRules.normalize(name),
+    kind = kindFor(node, short, feet, materialName), value = valueFor(node, name), ropeFeet = feet, ropeName = ropeName,
+    normalName = SpellComponentsRules.normalize(name), materialName = materialName,
     focus = DB.getValue(node, "sc_focus", ""),
     forSpell = SpellComponentsRules.normalize(DB.getValue(node, "sc_for", "")),
   };
@@ -298,7 +307,53 @@ function describeItem(node)
     if row.normalName:find("druidic", 1, true) then row.kinds["druidic-focus"] = true; end
     if row.normalName:find("arcane", 1, true) then row.kinds["arcane-focus"] = true; end
   end
+  local assemblyName = SpellComponentsData.assemblyContainers[row.kind];
+  if assemblyName then
+    local storedAssembly = DB.getValue(node, "sc_assembled", -1);
+    local catalogItem = SpellComponentsData.items[row.key];
+    row.preassembled = not empty and (storedAssembly == 1 or (storedAssembly == -1
+      and (materialName == assemblyName or catalogItem and catalogItem.kind == row.kind))) or false;
+  end
   return row;
+end
+
+function matchesIngredient(row, ingredient)
+  local name = SpellComponentsRules.normalize(ingredient);
+  local aliases = SpellComponentsData.ingredientAliases[ingredient];
+  return row.materialName == name or SpellComponentsRules.normalize(row.kind) == name
+    or (aliases and aliases[row.materialName]) == true;
+end
+
+local function countContents(rows, byName)
+  for _, row in ipairs(rows) do
+    local parents = byName[row.location];
+    local parent = parents and #parents == 1 and parents[1];
+    local ingredients = parent and SpellComponentsData.reportContents[parent.kind];
+    if ingredients and parent ~= row and parent.count > 0 and parent.identification ~= 0
+        and row.identification ~= 0 and row.carried ~= 0 and row.count > 0 then
+      for _, ingredient in ipairs(ingredients) do
+        if matchesIngredient(row, ingredient) then
+          parent.contents = parent.contents or {};
+          parent.contents[ingredient] = (parent.contents[ingredient] or 0) + row.count;
+          row.componentContainer = parent;
+          if parent.preassembled == false then
+            parent.locationNodes[row.id] = true;
+            parent.locationTrail = parent.locationTrail .. "|" .. row.id;
+          end
+        end
+      end
+    end
+  end
+  for _, row in ipairs(rows) do
+    if row.preassembled ~= nil then
+      row.assembledCount = row.count;
+      if not row.preassembled then
+        for _, ingredient in ipairs(SpellComponentsData.reportContents[row.kind]) do
+          row.assembledCount = math.min(row.assembledCount, row.contents and row.contents[ingredient] or 0);
+        end
+      end
+    end
+  end
 end
 
 function snapshot(char)
@@ -332,6 +387,7 @@ function snapshot(char)
       row.reason = "Unidentified item";
     end
   end
+  countContents(result, byName);
   local coins = wallet(char);
   for _, row in ipairs(coins) do table.insert(result, row); end
   return result;

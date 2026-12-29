@@ -191,8 +191,8 @@ NOTES = {
     "Contingency": "Confirm the statuette depicts the caster and remains on their person.",
 }
 
-# Ingredients shown under their inventory item in the report. An ingredient
-# inherits the stock of its assembled component and has no separate minimum.
+# Contents tracked separately in the inventory report. The recipe's listed
+# price applies to the complete item or bundle.
 REPORT_CONTENTS = {
     "aberrant-vial": ["pickled tentacle", "eyeball"],
     "bloody-vial": ["blood"],
@@ -217,6 +217,31 @@ REPORT_CONTENTS = {
     "symbol-mixture": ["mercury", "phosphorus", "powdered diamond", "powdered opal"],
     "tear-gem": ["tears"],
     "true-seeing-ointment": ["mushroom powder", "saffron", "fat"],
+}
+
+# Reusable components that may also be assembled from an inventory container
+# and individual ingredients. Other bundles keep their existing cast recipes.
+ASSEMBLY_CONTAINERS = {
+    "aberrant-vial": ["platinum-inlaid vial", "aberrant vial"],
+    "bloody-vial": [],
+    "elemental-vial": ["gold-inlaid vial", "elemental vial"],
+    "encased-eyeball": [],
+    "gilded-acorn": ["gilded acorn"],
+    "ruby-vial": ["ruby vial"],
+    "sacred-reliquary": ["sacred reliquary"],
+    "tear-gem": [],
+}
+
+INGREDIENT_ALIASES = {
+    "ash": ["ashes"],
+    "blood": ["humanoid blood", "vial of blood", "vial of humanoid blood"],
+    "feather": ["feathers", "bird feather", "owl feather", "raven feather", "eagle feather", "hawk feather"],
+    "fish tail": ["fish tails", "tail of a fish", "fish-tail"],
+    "humanoid blood": ["vial of humanoid blood"],
+    "pebble": ["pebbles", "small pebble"],
+    "tears": ["tear", "vial of tears"],
+    "tuft of fur": ["fur", "tufts of fur", "animal fur", "bit of fur"],
+    "water": ["fresh water", "vial of water", "flask of water"],
 }
 
 # Shop denominations in gp, with a size comparison and an estimated weight in pounds.

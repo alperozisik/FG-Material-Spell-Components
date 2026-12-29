@@ -74,11 +74,14 @@ local function capacity(ctx, term, owned)
   for _, row in ipairs(owned) do
     stock.count = stock.count + row.count;
     stock.value = stock.value + row.count * row.value;
+    local assembled = row.assembledCount or row.count;
     if row.access == 0 then
-      stock.readyCount = stock.readyCount + row.count;
-      stock.readyValue = stock.readyValue + row.count * row.value;
-    else
-      stock.blocked = stock.blocked or (row.name .. " (" .. row.reason .. ")");
+      stock.readyCount = stock.readyCount + assembled;
+      stock.readyValue = stock.readyValue + assembled * row.value;
+    end
+    if row.access ~= 0 or assembled < row.count then
+      local reason = assembled < row.count and "needs assembly" or row.reason;
+      stock.blocked = stock.blocked or (row.name .. " (" .. reason .. ")");
     end
     if term.kind == "rope" then rope = rope + row.count * math.floor(row.ropeFeet / 25); end
   end
@@ -96,6 +99,7 @@ local function capacity(ctx, term, owned)
 end
 
 local function referenceFor(ctx, term, records, owned)
+  if SpellComponentsData.assemblyContainers[term.kind] and owned[1] then return owned[1]; end
   local best, score;
   for _, row in ipairs(records) do
     local match, shared, problem = SpellComponentsSelection.materialMatch(ctx, term, row);
@@ -120,18 +124,57 @@ local function referenceFor(ctx, term, records, owned)
   return owned[1];
 end
 
-local function appendMaterial(refs, term, stock, reference, label, details)
-  local path = reference and reference.id;
-  local referenceHint = reference and ("Item reference: " .. reference.name .. ". Drag to Inventory.")
+local function referenceHint(reference)
+  return reference and ("Item reference: " .. reference.name .. ". Drag to Inventory.")
     or "Load an item source with the matching equipment to get a reference.";
+end
+
+local function ingredientReport(ctx, term, ingredient, records)
+  local count, ready, implicit, owned = 0, 0, 0, nil;
+  local assembly = SpellComponentsData.assemblyContainers[term.kind];
+  local heading = SpellComponentsSelection.termText(term, ctx.units);
+  local _, minimum = SpellComponentsSelection.termAmounts(term, ctx.units);
+  for _, row in ipairs(ctx.inventory) do
+    if row.identification ~= 0 and row.count > 0 then
+      if SpellComponentsInventory.matchesIngredient(row, ingredient) then
+        count = count + row.count;
+        owned = owned or row;
+        local container = row.componentContainer;
+        local inComponent = container and container.kind == term.kind;
+        if (inComponent and container.access == 0 and container.value >= minimum) or (not assembly and row.access == 0) then
+          ready = ready + row.count;
+        end
+      elseif row.kind == term.kind and (not assembly or row.preassembled) then
+        -- A prepared item supplies any content that is not already tracked as a separate stack.
+        local unlisted = math.max(0, row.count - (row.contents and row.contents[ingredient] or 0));
+        count, implicit = count + unlisted, implicit + unlisted;
+        if row.access == 0 and row.value >= minimum then ready = ready + unlisted; end
+      end
+    end
+  end
+  local reference = owned;
+  if not reference then
+    for _, row in ipairs(records) do
+      if SpellComponentsInventory.matchesIngredient(row, ingredient) then reference = row; break; end
+    end
+  end
+  local details = string.format("In inventory: %d. Included in prepared components: %d. ", count, implicit);
+  if assembly then
+    details = details .. "Place loose ingredients inside the required container (" .. heading .. "). ";
+  else
+    details = details .. "Listed as part of " .. heading .. ". ";
+  end
+  local status = count == 0 and "missing" or (ready > 0 and "ready" or "stored");
+  return { label = ingredient, count = count, status = status, path = reference and reference.id, priced = false,
+    tooltip = details .. (reference and referenceHint(reference) or "No separate item reference is available.") };
+end
+
+local function appendMaterial(refs, ctx, term, stock, reference, label, details, records)
   local priced = term.cp > 0 or term.kind == "coin-cp" or term.kind == "coin-gp";
-  table.insert(refs, { label = label, count = stock.count, status = stock.status, path = path, priced = priced,
-    tooltip = details .. referenceHint });
-  local contents = SpellComponentsData.reportContents[term.kind] or {};
-  local parent = SpellComponentsSelection.termText(term, 1);
-  for _, ingredient in ipairs(contents) do
-    table.insert(refs, { label = "    - " .. ingredient, count = stock.count, status = stock.status, path = path, priced = false,
-      tooltip = ("Included in %s. The quantity is for the assembled component. "):format(parent) .. details .. referenceHint });
+  table.insert(refs, { label = label, count = stock.count, status = stock.status, path = reference and reference.id, priced = priced,
+    tooltip = details .. referenceHint(reference) });
+  for _, ingredient in ipairs(SpellComponentsData.reportContents[term.kind] or {}) do
+    table.insert(refs, ingredientReport(ctx, term, ingredient, records));
   end
 end
 
@@ -151,8 +194,10 @@ local function spellReport(power, char, records, name, level)
     local groupCasts, exact = 0, true;
     for alternative, term in ipairs(group) do
       local owned = {};
-      for _, row in ipairs(ctx.candidates[groupIndex].rows) do
-        if row.eligible and row.matches[alternative] then table.insert(owned, row.row); end
+      for _, candidate in ipairs(ctx.candidates[groupIndex].rows) do
+        local row = candidate.row;
+        local hasContainer = row.assembledCount ~= nil and row.count > 0 and row.identification ~= 0;
+        if candidate.matches[alternative] and (candidate.eligible or hasContainer) then table.insert(owned, row); end
       end
       local casts, proven, stock = capacity(ctx, term, owned);
       groupCasts = groupCasts + casts;
@@ -168,7 +213,7 @@ local function spellReport(power, char, records, name, level)
       if stock.status == "stored" and stock.blocked then
         details = details .. "Retrieve or equip: " .. stock.blocked .. ". ";
       end
-      appendMaterial(result.refs, term, stock, reference, label, details);
+      appendMaterial(result.refs, ctx, term, stock, reference, label, details, records);
     end
     result.casts = math.min(result.casts, groupCasts);
     result.exact = result.exact and exact;

@@ -165,6 +165,8 @@ def test_catalogue():
         assert root.findtext("./item/category/sc_diamond_30000/type") == "Treasure"
         acorn = root.find("./item/category/sc_gildedacorn_20000")
         assert acorn.findtext("type") == "Material Component"
+        assert acorn.findtext("sc_assembled") == "1"
+        assert root.findtext("./item/category/sc_elementalvial_40000/sc_assembled") == "1"
         assert all(word in acorn.findtext("description/p") for word in ("gold", "feather", "fur", "fish"))
         diamonds = sorted((item for item in stock if item.findtext("sc_kind") == "diamond"),
                           key=lambda item: int(item.findtext("sc_value")))

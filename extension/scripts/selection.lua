@@ -171,13 +171,17 @@ function build(power, char, options)
       end
       if relevant then
         local reason, override = invalid, nil;
+        local available = row.assembledCount or row.count;
         if next(matches) then
           reason = accessReason(ctx, row);
+          if row.assembledCount == 0 and row.count > 0 then
+            reason = "Put the required ingredients inside " .. row.name .. " before casting.";
+          end
           if not reason and (ctx.options.ignoreAll or ctx.options.ignoreHands or ctx.options.ignoreLocation) then
             override = accessReason(ctx, row, {});
           end
         end
-        local candidate = { row = row, matches = matches, eligible = next(matches) ~= nil and not reason,
+        local candidate = { row = row, matches = matches, available = available, eligible = next(matches) ~= nil and not reason,
           override = override ~= nil, reason = reason or (override and ("Availability override. " .. override)) or row.reason };
         table.insert(candidates, candidate);
         ctx.candidates[index].byId[row.id] = candidate;
@@ -207,7 +211,7 @@ local function groupPlan(ctx, index, picks, reserved)
         break;
       end
       local row = candidate.row;
-      local available = row.count - (match.shared and 0 or reserved[id] or 0);
+      local available = candidate.available - (match.shared and 0 or reserved[id] or 0);
       if amount < 1 or amount > available then issue = "Insufficient quantity of " .. row.name .. "."; break; end
       count, total = count + amount, total + amount * row.value;
       table.insert(items, { row = row, qty = amount, shared = match.shared,
@@ -270,7 +274,7 @@ function quantityLimit(ctx, index, candidate, picks, reserved)
         needed = needed - count * (pooled and other.row.value or 1);
       end
     end
-    local stock = candidate.row.count - (match.shared and 0 or reserved[candidate.row.id] or 0);
+    local stock = candidate.available - (match.shared and 0 or reserved[candidate.row.id] or 0);
     local usable = pooled and math.ceil(needed / candidate.row.value) or needed;
     limit = math.max(limit, math.min(stock, usable));
   end
@@ -299,7 +303,7 @@ function autoSelect(ctx)
         if candidate.eligible and relationForRow then
           local original = candidate.row;
           table.insert(rows, { id = original.id, kind = term.kind, value = original.value, access = 0,
-            count = original.count - (relationForRow.shared and 0 or reserved[original.id] or 0) });
+            count = candidate.available - (relationForRow.shared and 0 or reserved[original.id] or 0) });
         end
       end
       local plan = SpellComponentsRules.plan({ { term } }, rows, { units = ctx.units, optional = ctx.options.optional });

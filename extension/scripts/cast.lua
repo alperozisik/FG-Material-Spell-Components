@@ -125,7 +125,7 @@ function rebuild(state)
     if group then
       for id, quantity in pairs(choices) do
         local candidate = group.byId[id];
-        if candidate and candidate.eligible and quantity <= candidate.row.count then
+        if candidate and candidate.eligible and quantity <= candidate.available then
           preserved[index] = preserved[index] or {};
           preserved[index][id] = quantity;
         end

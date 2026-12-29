@@ -8,7 +8,8 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 
-from recipes import DIAMONDS, ITEMS, LEGACY, NOTES, RECIPES, REPORT_CONTENTS, STANDARD_GEAR
+from recipes import (ASSEMBLY_CONTAINERS, DIAMONDS, INGREDIENT_ALIASES, ITEMS, LEGACY, NOTES, RECIPES,
+                     REPORT_CONTENTS, STANDARD_GEAR)
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = "Material Components"
@@ -244,6 +245,8 @@ def module_xml(catalog, pictures, descriptions):
         value(row, "locked", 1, "number")
         value(row, "sc_key", key)
         value(row, "sc_kind", item["kind"])
+        if item["kind"] in ASSEMBLY_CONTAINERS:
+            value(row, "sc_assembled", 1, "number")
         add_picture(row, item["kind"])
         value(row, "sc_value", item["value"], "number")
         add_description(row, item["kind"], item["value"])
@@ -296,6 +299,11 @@ def package():
         out.write("}\n")
         out.write("kinds = " + lua({norm(info[0]): key for key, info in sorted(ITEMS.items())}) + "\n")
         out.write("reportContents = " + lua(REPORT_CONTENTS) + "\n")
+        out.write("assemblyContainers = " + lua({kind: norm(ITEMS[kind][0]) for kind in ASSEMBLY_CONTAINERS}) + "\n")
+        out.write("containerAliases = " + lua({norm(name): kind for kind, names in ASSEMBLY_CONTAINERS.items()
+                                             for name in names}) + "\n")
+        out.write("ingredientAliases = " + lua({name: {norm(alias): True for alias in aliases}
+                                               for name, aliases in INGREDIENT_ALIASES.items()}) + "\n")
     with (release / "source-audit.csv").open("w", encoding="utf-8-sig", newline="") as out:
         w = csv.writer(out)
         w.writerow(("5e.tools Source", "Edition", "Spell", "Page", "Requirements", "GM Note", "Reprinted As"))

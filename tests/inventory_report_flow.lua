@@ -120,23 +120,79 @@ power("id-00009", "Summon Beast", "2014", 2, "V, S, M (a feather, tuft of fur, a
 power("id-00010", "Summon Beast", "2024", 2, "V, S, M (a feather, tuft of fur, and fish tail inside a gilded acorn worth 200+ GP)");
 power("id-00011", "Hold Person", "2014", 2, "V, S, M (a small, straight piece of iron)");
 power("id-00012", "Gentle Repose", "2024", 2, "V, S, M (2 Copper Pieces, which the spell consumes)");
-owned("feather", "Feather", "", 0, 3);
+power("id-00013", "Summon Elemental", "2014", 4, "V, S, M (air, a pebble, ash, and water inside a gold-inlaid vial worth at least 400 gp)");
+power("id-00014", "Summon Fey", "2014", 3, "V, S, M (a gilded flower worth at least 300 gp)");
+local featherStack = owned("feather", "Feather", "", 0, 3);
+local customAcorn = owned("customacorn", "Gilded Acorn (200 gp) -> Summon Beast", "", 20000, 1);
+local customVial = owned("customvial", "Gold-inlaid Vial (400 gp) -> Summon Elemental", "", 40000, 1);
+local customFlower = owned("customflower", "Gilded Flower (300 gb) -> Summon Fey", "", 30000, 1);
+for _, node in ipairs({ customAcorn, customVial, customFlower }) do
+  DB.setValue(node, "carried", "number", 1);
+  DB.setValue(node, "location", "string", "Component Pouch");
+end
 ordered, rows = report();
 local beast = rows["Summon Beast 2014"];
-assert(#beast.refs == 4 and beast.casts == 0 and beast.refs[2].count == 0);
+assert(#beast.refs == 4 and beast.casts == 0 and beast.refs[1].count == 1 and beast.refs[1].status == "stored");
+assert(beast.refs[1].path == DB.getPath(customAcorn) and beast.refs[1].tooltip:find("needs assembly", 1, true));
+assert(beast.refs[2].label == "feather" and beast.refs[2].count == 3 and beast.refs[2].status == "stored");
+assert(beast.refs[2].path == DB.getPath(featherStack));
+assert(beast.refs[3].count == 0 and beast.refs[3].status == "missing" and not beast.refs[3].path);
+local elemental = rows["Summon Elemental 2014"];
+assert(elemental.casts == 0 and #elemental.refs == 5 and elemental.refs[1].count == 1);
+assert(elemental.refs[1].status == "stored" and elemental.refs[1].path == DB.getPath(customVial));
+assert(rows["Summon Fey 2014"].refs[1].status == "stored" and rows["Summon Fey 2014"].refs[1].count == 1);
 assert(rows["Hold Person 2014"].refs[1].label == "a small, straight piece of iron");
+local contents = {};
+for index, name in ipairs({ "Air", "Small Pebble", "Ashes", "Vial of Water" }) do
+  local node = owned("elemental" .. index, name, "", 0, 1);
+  DB.setValue(node, "carried", "number", 1);
+  contents[index] = node;
+end
+ordered, rows = report();
+elemental = rows["Summon Elemental 2014"];
+assert(elemental.casts == 0);
+for index, node in ipairs(contents) do
+  local ref = elemental.refs[index + 1];
+  assert(ref.count == 1 and ref.status == "stored" and ref.path == DB.getPath(node));
+  DB.setValue(node, "location", "string", DB.getValue(customVial, "name", ""));
+end
+local elementalPower = DB.getChild(char, "powers.id-00013");
+local function canCast(options)
+  local ctx = SpellComponentsSelection.build(elementalPower, char, options);
+  return SpellComponentsSelection.validate(ctx, SpellComponentsSelection.autoSelect(ctx)) ~= nil;
+end
+ordered, rows = report();
+assert(rows["Summon Elemental 2014"].casts == math.huge and rows["Summon Elemental 2014"].refs[1].status == "stored");
+assert(not canCast({}) and canCast({ ignoreAll = true }));
+DB.setValue(customVial, "carried", "number", 2);
+ordered, rows = report();
+assert(canCast({}) and rows["Summon Elemental 2014"].refs[1].status == "ready");
+assert(rows["Summon Elemental 2014"].refs[5].status == "ready");
+DB.setValue(contents[4], "carried", "number", 0);
+assert(not canCast({ ignoreAll = true }));
+DB.setValue(contents[4], "carried", "number", 1);
+DB.setValue(contents[4], "location", "string", "Component Pouch");
+assert(not canCast({ ignoreAll = true }));
+ordered, rows = report();
+assert(rows["Summon Elemental 2014"].casts == 0 and rows["Summon Elemental 2014"].refs[5].count == 1);
 local acorn = owned("acorn", "Filled Gilded Acorn", "gilded-acorn", 20000, 2);
 DB.setValue(acorn, "carried", "number", 2);
 ordered, rows = report();
 for _, version in ipairs({ "2014", "2024" }) do
   beast = rows["Summon Beast " .. version];
-  assert(beast.casts == math.huge and #beast.refs == 4 and beast.refs[1].priced);
+  assert(beast.casts == math.huge and #beast.refs == 4 and beast.refs[1].priced and beast.refs[1].count == 3);
   for index, ingredient in ipairs({ "feather", "tuft of fur", "fish tail" }) do
     local ref = beast.refs[index + 1];
-    assert(ref.label:find(ingredient, 1, true) and ref.count == 2 and ref.status == "ready" and not ref.priced);
-    assert(ref.path == DB.getPath(acorn) and ref.tooltip:find("assembled component", 1, true));
+    assert(ref.label == ingredient and ref.count == (index == 1 and 5 or 2) and ref.status == "ready" and not ref.priced);
+    assert(ref.path == (index == 1 and DB.getPath(featherStack) or nil));
+    assert(ref.tooltip:find("prepared components: 2", 1, true));
   end
 end
+-- An ingredient recorded inside a prefilled item is still counted only once.
+DB.setValue(featherStack, "location", "string", DB.getValue(acorn, "name", ""));
+DB.setValue(featherStack, "carried", "number", 1);
+ordered, rows = report();
+assert(rows["Summon Beast 2024"].refs[2].count == 3);
 local function search(query, hidden)
   return SpellComponentsInventoryReport.filterRows(ordered, query, "spell", false, hidden);
 end
@@ -156,4 +212,4 @@ SpellComponentsInventoryReport.setHideZeroCost(false);
 Session.IsHost = true;
 assert(SpellComponentsInventoryReport.getHideZeroCost());
 GlobalRegistry = nil;
-print("Both Summon Beast editions show the complete acorn and its ingredients; the local filter affects display and search only");
+print("Custom containers, independent ingredient stock and links, assembly, and the local cost filter passed");
