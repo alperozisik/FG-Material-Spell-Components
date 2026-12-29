@@ -81,6 +81,12 @@ local function atomic(run)
     end);
     DB.setValue(node, field, kind, value);
   end
+  function txn.unset(node, field, kind)
+    local previous = DB.getValue(node, field, nil);
+    if previous == nil then return; end
+    table.insert(undo, function() DB.setValue(node, field, kind, previous); end);
+    DB.deleteChild(node, field);
+  end
   function txn.create(parent, source)
     local node;
     if source then

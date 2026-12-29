@@ -243,6 +243,23 @@ function onTabletopInit()
     for _, row in ipairs(SpellComponentsInventory.snapshot(char)) do if row.ropeFeet == 25 then remainder = row.node; end end
     expect(qty(rope) == 1 and remainder and qty(remainder) == 1 and DB.getValue(remainder, "weight", 0) == 5,
       "rope stack retains one full coil and the 25-foot remainder");
+    local silk = item(char, "Rope, Silk, 50 ft.", "Adventuring Gear", "Standard");
+    DB.setValue(silk, "cost", "string", "10 gp"); DB.setValue(silk, "weight", "number", 5);
+    local silkPath = DB.getPath(silk);
+    local silkPick = { { [silkPath] = 1 } };
+    request(char, { op = "use", power = DB.getName(snare), picks = silkPick }, true, "Snare accepts a silk rope coil");
+    local shortened = DB.findNode(silkPath);
+    expect(shortened and DB.getValue(shortened, "name", "") == "Rope, Silk (25 feet)"
+      and DB.getValue(shortened, "weight", 0) == 2.5 and qty(shortened) == 1,
+      "single silk coil is shortened in place and keeps half its weight");
+    request(char, { op = "use", power = DB.getName(snare), picks = silkPick }, true, "Snare consumes the remaining 25 feet");
+    expect(not DB.findNode(silkPath), "spent silk rope is gone");
+    request(char, { op = "unconsume" }, true, "undo restores the exact piece");
+    request(char, { op = "unconsume" }, true, "undo restores the original silk coil");
+    local fullCoil = DB.findNode(silkPath);
+    expect(fullCoil and DB.getValue(fullCoil, "name", "") == "Rope, Silk, 50 ft."
+      and DB.getValue(fullCoil, "weight", 0) == 5 and not DB.getChild(fullCoil, "sc_ropefeet"),
+      "undo restores the rope's original name, weight, and length metadata in place");
     local incense = item(char, "Incense (One Block)", "Adventuring Gear", "Standard");
     DB.setValue(incense, "cost", "string", "1 gp"); DB.setValue(incense, "count", "number", 10);
     expect(auto(setup(power(9)))[1][DB.getPath(incense)] == 10, "official incense blocks pool to the required value");

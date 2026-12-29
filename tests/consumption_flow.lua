@@ -144,6 +144,51 @@ end
 Comm.testCommand("msc", "unconsume");
 assert(quantity(rope) == 1 and countItem(ranger, "Rope (25 feet)") == 1, "Spent rope remainder must not be recreated by undo");
 
+local ropeCaster = actor(506, "Orin");
+local ropeSpell = spell(ropeCaster, 8);
+local function useRope(path, remove)
+  submit(ropeCaster, { op = "use", power = DB.getName(ropeSpell), picks = { { [path] = 1 } }, removeConsumed = remove });
+end
+for _, sample in ipairs({
+  { "Rope", 5, "Rope (25 feet)", 2.5 },
+  { "Rope, Hempen", 10, "Rope, Hempen (25 feet)", 5 },
+  { "Rope, Silk, 50 ft.", 5, "Rope, Silk (25 feet)", 2.5 },
+}) do
+  local originalName, weight, newName, newWeight = unpack(sample);
+  local coil = item(ropeCaster, originalName, "Adventuring Gear", "", "1 gp", 1);
+  DB.setValue(coil, "weight", "number", weight);
+  DB.setValue(coil, "location", "string", "Right Hand");
+  local path = DB.getPath(coil);
+  baseline = messages();
+  useRope(path, false);
+  assert(DB.getValue(coil, "name", "") == originalName and DB.getValue(coil, "weight", 0) == weight);
+  local _, cutLink = consumedLink(baseline + 2);
+  assert(DB.getValue(cutLink, "sc_ropefeet", 0) == 25 and DB.getValue(cutLink, "weight", 0) == newWeight);
+  useRope(path);
+  local tail = assert(DB.findNode(path), "A single coil should retain its inventory record");
+  assert(quantity(tail) == 1 and #DB.getChildList(ropeCaster, "inventorylist") == 1);
+  assert(DB.getValue(tail, "name", "") == newName and DB.getValue(tail, "weight", 0) == newWeight);
+  assert(DB.getValue(tail, "location", "") == "Right Hand" and DB.getValue(tail, "carried", 0) == 2);
+  useRope(path);
+  assert(not DB.findNode(path), "An exact 25-foot piece should be removed");
+  Comm.testCommand("msc", "unconsume");
+  assert(DB.getValue(DB.findNode(path), "weight", 0) == newWeight);
+  DB.setValue(DB.findNode(path), "location", "string", "Belt");
+  Comm.testCommand("msc", "unconsume");
+  local restored = assert(DB.findNode(path));
+  assert(DB.getValue(restored, "name", "") == originalName and DB.getValue(restored, "weight", 0) == weight);
+  assert(DB.getValue(restored, "location", "") == "Belt" and not DB.getChild(restored, "sc_ropefeet"));
+  DB.deleteNode(restored);
+end
+
+local measured = item(ropeCaster, "Rope, Hempen (Kesik 40ft)", "Adventuring Gear", "", "1 gp", 1);
+DB.setValue(measured, "weight", "number", 8);
+useRope(DB.getPath(measured));
+assert(DB.getValue(measured, "name", "") == "Rope, Hempen (Kesik) (15 feet)");
+assert(DB.getValue(measured, "weight", 0) == 3);
+item(ropeCaster, "Rope (Silk, 15 feet)", "Adventuring Gear", "", "", 1);
+assert(SpellComponentsSelection.assess(ropeSpell, ropeCaster).state == "missing", "Two short pieces cannot satisfy Snare");
+
 local pooledActor = actor(504, "Lira", "lira");
 local pooledPower = spell(pooledActor, 1);
 local first = item(pooledActor, "Diamond", "Treasure", "Gemstone", "1 gp", 150);

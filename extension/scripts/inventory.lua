@@ -80,14 +80,39 @@ local function weaponBase(item, name)
   end
 end
 
-local function ropeFeet(item, name)
-  local known = DB.getValue(item, "sc_ropefeet", 0);
-  if known > 0 then return known; end
-  if name == "rope" or name == "hempen rope" or name == "silk rope" then return 50; end
-  if name:match("^rope[%s,%(]") or name:match("^hempen rope%s") or name:match("^silk rope%s") then
-    local quantity = name:match("(%d+)%s*feet") or name:match("(%d+)%s*ft");
-    return tonumber(quantity);
+local STANDARD_ROPE = {
+  rope = true, ropehempen = true, ropesilk = true, hempenrope = true, silkrope = true,
+  ropehemp = true, hemprope = true,
+};
+local LENGTH_UNITS = { feet = true, foot = true, ft = true, ["'"] = true };
+
+local function splitRopeLength(label)
+  local base, amount, unit = label:match("^(.-)(%d+%.?%d*)[%s%-]*([%a']+)%.?%s*$");
+  if unit and LENGTH_UNITS[unit:lower()] then
+    return base:gsub("[%s,%-]+$", ""), tonumber(amount);
   end
+  return label;
+end
+
+local function ropeDetails(item, name)
+  local stored = DB.getValue(item, "sc_ropefeet", 0);
+  local asNamed = lower(name);
+  if stored <= 0 and not asNamed:match("^rope%f[^%w]") and not asNamed:match("^hempen%s+rope%f[^%w]")
+      and not asNamed:match("^hemp%s+rope%f[^%w]") and not asNamed:match("^silk%s+rope%f[^%w]") then return; end
+
+  local feet;
+  local base = name:gsub("%s*%(([^()]*)%)", function(label)
+    local detail, length = splitRopeLength(label);
+    if not length then return nil; end
+    feet = length;
+    return detail == "" and "" or (" (" .. detail .. ")");
+  end);
+  local outside, length = splitRopeLength(base);
+  if length then base, feet = outside, length; end
+  base = base:match("^%s*(.-)%s*$");
+  if feet then return feet, base; end
+  if stored > 0 then return stored, base; end
+  if STANDARD_ROPE[SpellComponentsRules.normalize(base)] then return 50, base; end
 end
 
 local function kindFor(item, name, feet)
@@ -258,10 +283,10 @@ end
 function describeItem(node)
   local name = DB.getValue(node, "name", "");
   local short = lower(name);
-  local feet = ropeFeet(node, short);
+  local feet, ropeName = ropeDetails(node, name);
   local row = {
     id = DB.getPath(node), node = node, name = name, key = DB.getValue(node, "sc_key", ""),
-    kind = kindFor(node, short, feet), value = valueFor(node, name), ropeFeet = feet,
+    kind = kindFor(node, short, feet), value = valueFor(node, name), ropeFeet = feet, ropeName = ropeName,
     normalName = SpellComponentsRules.normalize(name),
     focus = DB.getValue(node, "sc_focus", ""),
     forSpell = SpellComponentsRules.normalize(DB.getValue(node, "sc_for", "")),

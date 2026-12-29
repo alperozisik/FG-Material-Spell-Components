@@ -116,6 +116,8 @@ For **Revivify (2014)**, you can select 300 diamonds worth 1 gp each to meet the
 
 Use `/msc unconsume` to restore the most recent inventory deduction. Players can restore their own deductions. The GM can restore the latest deduction across the campaign. The command restores inventory only and can be used if you cancel a later Fantasy Grounds or [Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view) dialog after approving the materials.
 
+**Snare** uses a single continuous 25-foot piece. Standard 50-foot Rope, Hempen Rope, and Silk Rope all qualify. A single coil is shortened in place and its weight is reduced in proportion. If you use one coil from a stack, the full-length coils stay stacked and the shortened coil gets its own row. A 25-foot piece is used up completely.
+
 For spells with variable costs, use **Units** to set the applicable quantity, such as a target count or Hit Dice. The **Components** window also provides **Optional consumption**, **Consume Delayed**, and a switch for casts from items that waive components.
 
 ## Check your inventory

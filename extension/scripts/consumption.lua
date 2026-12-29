@@ -1,6 +1,7 @@
 local HISTORY_PATH = "spellcomponentsledger.consumption";
 local LINK_PATH = "spellcomponentschat";
 local ROPE_LENGTH = 25;
+local ROPE_FIELDS = { name = "string", sc_ropefeet = "number", sc_value = "number", cost = "string", weight = "number" };
 local COMPARABLE_FIELDS = { "name", "type", "subtype", "rarity", "cost", "weight", "properties", "description", "sc_key", "sc_kind", "sc_value", "sc_ropefeet" };
 
 local function matchStock(a, b)
@@ -24,8 +25,7 @@ end
 
 local function ropeData(row, length)
   local proportion = length / row.ropeFeet;
-  local name = row.name:gsub("%s*%([^()]*%)%s*$", "");
-  return string.format("%s (%d feet)", name, length), math.floor(row.value * proportion),
+  return string.format("%s (%s feet)", row.ropeName or row.name, tostring(length)), math.floor(row.value * proportion),
     DB.getValue(row.node, "weight", 0) * proportion;
 end
 
@@ -57,15 +57,17 @@ local function removeItem(txn, char, history, item)
   txn.set(change, "quantity", "number", item.qty);
 
   if item.rope and row.ropeFeet > ROPE_LENGTH then
-    local inventory = DB.createChild(char, "inventorylist");
-    local remainder = txn.create(inventory, source);
-    ropePiece(txn, item, remainder, row.ropeFeet - ROPE_LENGTH);
-    local tailBackup = txn.create(change, remainder);
     local consumed = txn.create(change, source);
     ropePiece(txn, item, consumed, ROPE_LENGTH);
+    local inPlace = stockCount(row.node) == item.qty;
+    local remainder = row.node;
+    if not inPlace then remainder = txn.create(DB.createChild(char, "inventorylist"), source); end
+    ropePiece(txn, item, remainder, row.ropeFeet - ROPE_LENGTH);
+    local tailBackup = txn.create(change, remainder);
     txn.set(change, "remainder", "string", DB.getName(remainder));
     txn.set(change, "tail", "string", DB.getName(tailBackup));
     txn.set(change, "cut", "string", DB.getName(consumed));
+    if inPlace then return; end
   end
   deduct(txn, row.node, item.qty, source);
 end
@@ -244,6 +246,30 @@ local function replaceStock(txn, inventory, id, snapshot, count)
   end
 end
 
+local function restoreCut(txn, inventory, change, id, source, cutName, count)
+  local remainderId = DB.getValue(change, "remainder", "");
+  local remainder = DB.getChild(inventory, remainderId);
+  local tail = DB.getChild(change, DB.getValue(change, "tail", ""));
+  local reclaim = 0;
+  if matchStock(remainder, tail) then
+    local remaining = stockCount(remainder);
+    if remainderId == id and remaining == count then
+      -- A shortened inventory row can be restored without touching its current equipment or location.
+      for field, kind in pairs(ROPE_FIELDS) do
+        local value = DB.getValue(source, field, nil);
+        if value == nil then txn.unset(remainder, field, kind);
+        else txn.set(remainder, field, kind, value); end
+      end
+      return;
+    end
+    reclaim = math.min(count, remaining);
+    if reclaim > 0 then deduct(txn, remainder, reclaim, txn.create(change, remainder)); end
+  end
+  local cut = assert(DB.getChild(change, cutName), "Missing rope snapshot");
+  replaceStock(txn, inventory, id, source, reclaim);
+  replaceStock(txn, inventory, nil, cut, count - reclaim);
+end
+
 function restore(txn, char, receipt)
   local inventory = DB.createChild(char, "inventorylist");
   local restored = 0;
@@ -254,19 +280,7 @@ function restore(txn, char, receipt)
     if id == "" then id = nil; end;
     local cutName = DB.getValue(change, "cut", "");
     if cutName ~= "" then
-      local remainder = DB.getChild(inventory, DB.getValue(change, "remainder", ""));
-      local tail = DB.getChild(change, DB.getValue(change, "tail", ""));
-      local reclaim = 0;
-      if matchStock(remainder, tail) then
-        reclaim = math.min(count, stockCount(remainder));
-        if reclaim > 0 then
-          local backup = txn.create(change, remainder);
-          deduct(txn, remainder, reclaim, backup);
-        end
-      end
-      local cut = assert(DB.getChild(change, cutName), "Missing rope snapshot");
-      replaceStock(txn, inventory, id, source, reclaim);
-      replaceStock(txn, inventory, nil, cut, count - reclaim);
+      restoreCut(txn, inventory, change, id, source, cutName, count);
     else
       replaceStock(txn, inventory, id, source, count);
     end
