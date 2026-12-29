@@ -31,7 +31,7 @@ function onTabletopInit()
   if not Session.IsHost or DB.getValue("spellcomponents_test.enabled", 0) ~= 1 then return; end
   local char = DB.findNode("charsheet.id-00001");
   if not char or DB.getValue(char, "name", "") ~= "Component Test Cleric" then return; end
-  local function qty(node) return DB.getValue(node, "count", 0); end
+  local function qty(node) return node and DB.getValue(node, "count", 0) or 0; end
   local function power(n) return DB.getChild(char, string.format("powers.id-%05d", n)); end
   local function equip(node, state) DB.setValue(node, "carried", "number", state or 2); end
   local function locate(node, text) DB.setValue(node, "location", "string", text); end
@@ -69,8 +69,9 @@ function onTabletopInit()
     local ds = setup(modern);
     local picked = auto(ds);
     expect(picked[1][DB.getPath(diamond)] == 1 and qty(diamond) == 1, "Auto Select prepares a choice without spending");
+    local diamondPath = DB.getPath(diamond);
     request(char, { op = "use", power = DB.getName(modern), picks = picked }, true, "confirm diamond");
-    expect(qty(diamond) == 0 and DB.getValue(char, "powermeta.spellslots3.used", 0) == 0, "material spent and level 3 slots untouched");
+    expect(qty(DB.findNode(diamondPath)) == 0 and DB.getValue(char, "powermeta.spellslots3.used", 0) == 0, "material spent and level 3 slots untouched");
     request(char, { op = "buy", key = "diamond_50000" }, true, "buy large diamond");
     local large = assert(actualItem(char, "diamond_50000")); equip(large);
     local backpack = item(char, "Backpack", "Adventuring Gear", "");
@@ -195,8 +196,9 @@ function onTabletopInit()
     locate(shield, "");
     locate(large, "Right Hand");
     expect(ready(raise), "use the hand already holding the required material for somatic");
+    local largePath = DB.getPath(large);
     request(char, { op = "use", power = DB.getName(raise), picks = auto(setup(raise)) }, true, "confirm Raise Dead material");
-    expect(qty(large) == 0 and DB.getValue(char, "powermeta.spellslots5.used", 0) == 0, "level 5 slots untouched");
+    expect(qty(DB.findNode(largePath)) == 0 and DB.getValue(char, "powermeta.spellslots5.used", 0) == 0, "level 5 slots untouched");
     local focus = item(char, "Holy Symbol", "Adventuring Gear", "Holy Symbol", "Left Hand");
     expect(ready(fire) and not ready(modern), "focus works for free components and cannot replace a priced stone");
     equip(shield, 1); equip(focus, 1); equip(pouch, 1);
