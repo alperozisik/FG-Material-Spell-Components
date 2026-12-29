@@ -5,6 +5,10 @@
   <string name="option_label_spellcomponents_shop">Open component shop</string>
   <string name="option_label_spellcomponents_hands">Ignore hand availability</string>
   <string name="option_label_spellcomponents_location">Ignore component location</string>
+  <string name="option_label_spellcomponents_war_caster_shield">War Caster: Allow Casting with Shield</string>
+  <string name="option_val_spellcomponents_default">Default</string>
+  <string name="option_val_spellcomponents_only_ms">Only M &amp; S</string>
+  <string name="option_val_spellcomponents_free_hand">Free Hand</string>
   <string name="option_label_spellcomponents_report_layout">Check Material Components (Inventory)</string>
   <string name="option_val_spellcomponents_compact">Compact</string>
   <string name="option_val_spellcomponents_wide">Wide</string>

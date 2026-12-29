@@ -92,7 +92,11 @@ function DB.getOwner(node) return node.owner; end
 Session = { IsHost = true };
 ChatManager = { SystemMessage = function() end };
 Debug = { console = function(...) print(...) end };
-OptionsManager = { getOption = function(name) return settings[name]; end, registerOption2 = function() end };
+OptionsManager = {
+  getOption = function(name) return settings[name]; end,
+  setOption = function(name, value) settings[name] = value; end,
+  registerOption2 = function() end,
+};
 local slashCommands, chatMessages = {}, {};
 Comm = {
   registerSlashHandler = function(command, callback) slashCommands[command] = callback; end,

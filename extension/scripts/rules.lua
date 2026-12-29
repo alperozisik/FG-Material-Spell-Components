@@ -26,6 +26,11 @@ function material(components)
   return nil;
 end
 
+function hasSomatic(components)
+  local header = tostring(components or ""):match("^[^(]*");
+  return header:find("%f[%a][Ss]%f[%A]") ~= nil;
+end
+
 function edition(version)
   local value = normalize(version);
   if value == "2024" or value == "55e" then return "2024"; end

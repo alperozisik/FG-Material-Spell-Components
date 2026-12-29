@@ -467,6 +467,10 @@ function onInit()
     OptionsManager.registerOption2(option[1], true, "option_header_spellcomponents", option[2],
       "option_entry_cycler", { labels = "option_val_on", values = "on", baselabel = "option_val_off", baseval = "off", default = "off" });
   end
+  OptionsManager.registerOption2("SCMP_WAR_CASTER_SHIELD", false, "option_header_spellcomponents",
+    "option_label_spellcomponents_war_caster_shield", "option_entry_cycler", {
+      labels = "option_val_spellcomponents_only_ms|option_val_spellcomponents_free_hand", values = "onlyms|freehand",
+      baselabel = "option_val_spellcomponents_default", baseval = "default", default = "default" });
   OptionsManager.registerOption2("SCMP_REPORT_LAYOUT", true, "option_header_spellcomponents", "option_label_spellcomponents_report_layout",
     "option_entry_cycler", { labels = "option_val_spellcomponents_wide", values = "wide",
       baselabel = "option_val_spellcomponents_compact", baseval = "compact", default = "compact" });

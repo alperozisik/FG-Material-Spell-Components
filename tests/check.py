@@ -214,6 +214,11 @@ def test_rules():
       assert(record.version == "2024");
       assert(not rules.resolve("Revivify", "V, S, M (300 gp ruby)", "", 3, ""));
       assert(rules.resolve("Fire Bolt", "V, S", "2024", 0, "WOTC50PHB").hasM == false);
+      assert(rules.hasSomatic(" s, M (a shield)"));
+      assert(not rules.hasSomatic("V, M (a letter S on a token)"));
+      assert(rules.resolve("Raise Dead", "", "2024", 5, "WOTC50PHB").hasS == true);
+      assert(rules.resolve("Feather Fall", "", "2014", 1, "").hasS == false);
+      assert(rules.resolve("Feather Fall", "", "2024", 1, "WOTC50PHB").hasS == false);
       assert(rules.currencyValue("1,000 GP") == 100000);
       local terms = rules.resolve("Clone", "", "2024", 8, "WOTC50PHB").terms;
       local rows = {

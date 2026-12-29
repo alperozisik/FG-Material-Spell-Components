@@ -150,6 +150,8 @@ def compile_data():
                "reprints": spell.get("reprintedAs", []), "page": spell.get("page", 0),
                "catalogMaterials": [kind for kind, pattern in FREE_EQUIPMENT.items()
                                     if not groups and re.search(pattern, material, re.I)]}
+        if raw:
+            row["hasS"] = bool(spell.get("components", {}).get("s"))
         spells.setdefault(norm(name), []).append(row)
         if flagged:
             report.append((source, row["version"], name, row["page"], recipe, row["note"], ", ".join(row["reprints"])))

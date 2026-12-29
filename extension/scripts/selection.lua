@@ -59,7 +59,7 @@ local function accessReason(context, row, options)
       return "Must be Equipped. " .. row.reason .. ".";
     end
     if not opts.ignoreLocation and row.access ~= 0 then return row.reason .. "."; end
-    if not opts.ignoreHands and context.occupied >= 2 and not row.held then
+    if not opts.ignoreHands and not context.warCasterWithShield and context.occupied >= 2 and not row.held then
       return "Both hands are occupied. Free one hand or use an eligible material already in hand.";
     end
   end
@@ -74,6 +74,9 @@ end
 function materialMatch(ctx, term, row)
   local match, shared = relation(ctx, term, row);
   if not match then return false; end
+  if term.kind == "free" and shared and row.emblem and ctx.spell.version == "2024" and not row.mountedOnShield then
+    return true, shared, "To use this Emblem on a shield, set its Location to the shield's inventory name.";
+  end
   local _, value = termAmounts(term, ctx.units);
   if term.kind == "rope" and (row.ropeFeet or 0) < 25 then
     return true, shared, "This requirement needs 25 feet of rope in one piece.";
@@ -104,6 +107,14 @@ local function needText(group, units)
   return table.concat(descriptions, " or ");
 end
 
+local function hasWarCaster(char)
+  for _, feat in ipairs(DB.getChildList(char, "featlist")) do
+    local name = DB.getValue(feat, "name", ""):gsub("%s*%b()%s*$", "");
+    if SpellComponentsRules.normalize(name) == "warcaster" then return true; end
+  end
+  return false;
+end
+
 function build(power, char, options)
   local spell, message = SpellComponentsInventory.getSpell(power);
   local ctx = { inventory = SpellComponentsInventory.snapshot(char), options = options or {},
@@ -111,10 +122,22 @@ function build(power, char, options)
   if not spell then ctx.problem = message; return ctx; end
   ctx.focus = SpellComponentsInventory.focusType(power, char);
   ctx.spellKey = SpellComponentsRules.normalize(DB.getValue(power, "name", ""));
-  local raw = SpellComponentsRules.material(DB.getValue(power, "components", "")) or "";
+  local components = DB.getValue(power, "components", "");
+  local raw = SpellComponentsRules.material(components) or "";
   ctx.fullMaterial = materialName(raw);
   ctx.occupied = 0;
-  for _, row in ipairs(ctx.inventory) do ctx.occupied = ctx.occupied + (row.hands or 0); end
+  local shieldHands = 0;
+  for _, row in ipairs(ctx.inventory) do
+    ctx.occupied = ctx.occupied + (row.hands or 0);
+    if row.equippedShield then shieldHands = shieldHands + row.hands; end
+  end
+  local shieldMode = OptionsManager.getOption("SCMP_WAR_CASTER_SHIELD");
+  if ctx.occupied >= 2 and shieldHands > 0 and shieldMode == "freehand" and hasWarCaster(char) then
+    ctx.occupied = ctx.occupied - shieldHands;
+  elseif ctx.occupied >= 2 and shieldHands > 0 and shieldMode == "onlyms" and spell.hasM then
+    local hasSomatic = SpellComponentsRules.hasSomatic(components) or (components == "" and spell.hasS);
+    ctx.warCasterWithShield = hasSomatic and hasWarCaster(char);
+  end
   if DB.getValue(power, "spellcomponents.exempt", 0) ~= 1 then
     for _, group in ipairs(spell.terms) do table.insert(ctx.groups, group); end
     if #ctx.groups == 0 and spell.hasM and ctx.focus ~= "tools" then

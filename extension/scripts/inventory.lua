@@ -13,6 +13,7 @@ local COMMON_ITEMS = {
   starruby = "ruby", fireopal = "opal", blackpearl = "pearl",
   jeweleddagger = "gem-dagger", brazier = "brass-brazier", glassbead = "crystal-bead", crystalbead = "crystal-bead",
 };
+local EMBLEMS = { emblem = true, holysymbolemblem = true, emblemholysymbol = true };
 local CLASSES = {
   artificer = "tools", bard = "instrument", cleric = "holy", druid = "druid",
   paladin = "holy", ranger = "ranger", sorcerer = "arcane", warlock = "arcane", wizard = "arcane",
@@ -98,7 +99,7 @@ local function kindFor(item, name, feet)
   local compact = SpellComponentsRules.normalize(name);
   if COMMON_ITEMS[compact] then return COMMON_ITEMS[compact]; end
   if compact:find("^holywater") then return "holy-water"; end
-  if compact:find("^holysymbol") or category:find("holy symbol", 1, true)
+  if EMBLEMS[compact] or compact:find("^holysymbol") or category:find("holy symbol", 1, true)
       or properties:find("holy symbol", 1, true) then return "holy-symbol"; end
   if compact:find("^arcanefocus") or category:find("arcane focus", 1, true) then return "arcane-focus"; end
   if compact:find("^druidicfocus") or category:find("druidic focus", 1, true) then return "druidic-focus"; end
@@ -161,6 +162,11 @@ local function locationAccess(item, byName, visited)
   if not containers or #containers ~= 1 then return 3, "Container location needs review: " .. item.location; end
   local parent = containers[1];
   local parentAccess = locationAccess(parent, byName, visited);
+  if item.emblem and parent.shield then
+    if not parent.equippedShield then return 2, "Shield must be Equipped: " .. parent.name, nil, true; end
+    if parentAccess ~= 0 or parent.identification == 0 then return 3, "Inaccessible shield: " .. parent.name, nil, true; end
+    return item.carried == 2 and 0 or 1, "Mounted on " .. parent.name, nil, true;
+  end
   if parentAccess == 3 then return 3, "Inaccessible: " .. parent.name; end
   local type = SpellComponentsRules.normalize(parent.name);
   local quick = parent.kind == "component-pouch";
@@ -218,18 +224,20 @@ local function assignHands(row, locationHands)
   row.hands = 0;
   row.held = false;
   if row.carried ~= 2 or row.count < 1 then return; end
-  local node = row.node;
-  local category = lower(DB.getValue(node, "type", ""));
-  local subtype = lower(DB.getValue(node, "subtype", ""));
-  if category == "shield" or subtype == "shield" or row.normalName == "shield" then
+  if row.equippedShield then
     row.hands = 1;
     row.held = true;
     return;
   end
   if row.access ~= 0 then return; end
+  if row.mountedOnShield then
+    row.held = true;
+    return;
+  end
 
+  local node = row.node;
   local kind = row.kind;
-  local weapon = category == "weapon" or kind == "melee-weapon" or kind == "ranged-weapon"
+  local weapon = row.category == "weapon" or kind == "melee-weapon" or kind == "ranged-weapon"
     or kind == "gem-dagger" or kind == "weapon";
   local inHand = (locationHands or 0) > 0;
   if weapon and row.location ~= "" and not inHand then return; end
@@ -243,7 +251,8 @@ local function assignHands(row, locationHands)
     local props = lower(DB.getValue(node, "properties", ""));
     row.hands = (props:find("two-handed", 1, true) or props:find("two handed", 1, true)) and 2 or 1;
   end
-  row.held = row.hands > 0 or (kind == "holy-symbol" and (row.location == "" or row.location == "belt" or row.location == "at belt"));
+  row.held = row.hands > 0 or (kind == "holy-symbol" and not row.emblem
+    and (row.location == "" or row.location == "belt" or row.location == "at belt"));
 end
 
 function describeItem(node)
@@ -278,14 +287,18 @@ function snapshot(char)
     row.carried = DB.getValue(node, "carried", 0);
     row.location = lower(DB.getValue(node, "location", ""));
     row.identification = DB.getValue(node, "isidentified", 1);
+    row.category = lower(DB.getValue(node, "type", ""));
+    row.shield = row.category == "shield" or lower(DB.getValue(node, "subtype", "")) == "shield" or row.normalName == "shield";
+    row.equippedShield = row.shield and row.carried == 2 and row.count > 0;
+    row.emblem = row.kind == "holy-symbol" and EMBLEMS[row.normalName] == true;
 
     byName[short] = byName[short] or {};
     table.insert(byName[short], row);
     table.insert(result, row);
   end
   for _, row in ipairs(result) do
-    local access, reason, locationHands = locationAccess(row, byName, {});
-    row.access, row.reason = access, reason;
+    local access, reason, locationHands, mountedOnShield = locationAccess(row, byName, {});
+    row.access, row.reason, row.mountedOnShield = access, reason, mountedOnShield;
     assignHands(row, locationHands);
     row.locationNodes = {};
     row.locationTrail = locationTrail(row, byName, {}, row.locationNodes);

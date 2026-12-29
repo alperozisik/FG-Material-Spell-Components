@@ -1,6 +1,6 @@
 # Material Components
 
-**Version 0.8.6 · Playtest · Fantasy Grounds Unity 5E**
+**Version 0.8.7 · Playtest · Fantasy Grounds Unity 5E**
 
 Track material components for 2014 (Legacy) and 2024 spells. The extension checks a character’s inventory when they cast, records consumed materials, and provides an inventory checklist. The player-shareable module adds a spoiler-free reference book and catalogue under **Library → Books**. Both packages display the name **Material Components** in Fantasy Grounds.
 
@@ -62,12 +62,24 @@ Hand matching is case-insensitive. If **Location** matches an inventory containe
 
 The picker adds these numbers once per inventory row. A stack counts as one row, and a total of 2 or more means both hands are occupied. Left and right labels mark an item as held. Two rows marked `Left Hand` still count as two occupied hands.
 
-- An equipped longsword and shield with blank locations fill both hands. An equipped diamond inside a worn Component Pouch still needs a free hand to be taken out.
+- Under the default hand rules, an equipped longsword and shield with blank locations fill both hands. A diamond stored in a worn Component Pouch still needs a free hand.
 - An equipped greatsword with `Two-Handed` fills both hands. If that greatsword is the eligible material for **Booming Blade**, the picker lets the character use it for the spell.
 - A character holding a shield and an eligible focus can cast a spell that accepts that focus. For a spell that requires a priced diamond, the focus cannot substitute for the diamond. An eligible material already marked as held can also cover the somatic component.
-- A worn, equipped **Holy Symbol** at `Belt` or with a blank location counts as usable with both hands occupied when that spell accepts it as a focus. Holding an ordinary material or focus is otherwise the way to use it with both hands occupied.
+- A worn, equipped **Holy Symbol** at `Belt` or with a blank location counts as usable with both hands occupied when that spell accepts it as a focus. An ordinary material or focus held in hand also remains usable.
 
-This is the material picker’s hand check. Spells with only verbal or somatic components use the regular Fantasy Grounds cast flow. The per-user **Ignore hand availability** setting skips the occupied-hand check while applying the other availability settings.
+**Mounting an Emblem.** Add an **Emblem** to the character’s Inventory, equip it and the shield, and set the Emblem’s **Location** to the shield’s exact inventory name. The Emblem uses the shield hand as a Holy Symbol for spells that accept it. It can cover **M** with or without **S**, even for a caster without War Caster. A required priced or consumed material must still be supplied.
+
+**War Caster and shields**
+
+The GM chooses a mode under **Options → Material Components → War Caster: Allow Casting with Shield**. **Only M & S** and **Free Hand** apply only to characters with the **War Caster** feat and an **Equipped** shield.
+
+- **Default.** The shield occupies one hand. The caster needs a free hand to access the material or an eligible focus they can already use. A shield-mounted Emblem can serve as the focus for an eligible spell.
+- **Only M & S.** Both hands may be occupied if the spell’s **Actions** entry lists both Somatic (**S**) and Material (**M**) components. The normal hand check still applies to **[these spells](docs/material-without-somatic.md)**, which require **M** without **S**.
+- **Free Hand.** The picker counts the shield hand as available for any spell with **M**, including spells without **S**.
+
+In every mode, the selected material must still meet its equipment, location, quantity, and value requirements.
+
+Spells with only verbal or somatic components use the regular Fantasy Grounds cast flow. The per-user **Ignore hand availability** setting skips the occupied-hand check while applying the other availability settings.
 
 ### Consumption and undo
 
@@ -113,6 +125,7 @@ Open **Options → Material Components**. GM settings apply to the entire campai
 | --- | --- | --- | --- |
 | **Cast validation** | **On** | GM · campaign-wide | **On** checks material requirements when casting and opens the picker as needed. **Off** passes casts to the normal Fantasy Grounds flow, skipping the extension’s material checks, picker, and inventory deductions on cast. |
 | **Open component shop** | **Off** | GM · campaign-wide | **On** lets players buy materials and exchange diamonds through the Components shop. **Off** closes buying and exchanges. Players can still browse the catalogue. |
+| **War Caster: Allow Casting with Shield** | **Default** | GM · campaign-wide | **Default** uses normal material access and accepts a suitable focus such as a shield-mounted Emblem. **Only M & S** skips the material hand check for spells with both components when the caster has War Caster and an equipped shield. **Free Hand** treats the equipped shield hand as available to a caster with War Caster for any spell with M. |
 | **Ignore hand availability** | **Off** | Per user · GM and players | **Off** checks that the caster has a usable hand. **On** skips that check, so a caster can select a material even when both hands are occupied. Equipment and location checks still apply according to their settings. |
 | **Ignore component location** | **Off** | Per user · GM and players | **Off** checks whether the material is immediately reachable. **On** allows an **Equipped** item to be selected even if its location normally requires retrieval. The Equipped requirement and hand check still apply unless separately overridden. |
 | **Check Material Components (Inventory)** | **Compact** | Per user · GM and players | **Compact** shows all three status colors in one materials column. **Wide** puts **Ready**, **Retrieve or equip**, and **Missing** in separate columns. The layout affects only the inventory report. |
