@@ -142,6 +142,8 @@ function filter()
       local row = spells_list.createWindow();
       if index == 1 then
         row.spell_name.setValue(SpellComponentsInventoryReport.spellText(spell));
+        row.spell_link.setValue("power", spell.path);
+        row.spell_link.setVisible(true);
         row.casts.setValue(SpellComponentsInventoryReport.castText(spell));
         if not spell.exact then row.casts.setTooltipText("At least this many casts can be made from these mixed stacks."); end
         if spell.casts == 0 then row.casts.setColor(colors.missing); end

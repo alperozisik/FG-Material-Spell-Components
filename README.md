@@ -122,7 +122,7 @@ For spells with variable costs, use **Units** to set the applicable quantity, su
 
 ## Check your inventory
 
-Open **Character Sheet → Inventory → Check Material Components**. The report lists the character’s spells with material requirements, grouped from cantrips through higher spell levels. **Casts from stock** uses the materials owned for one target or unit per casting. A satisfied spell with entirely reusable materials shows `∞`. A number followed by `+` is a confirmed minimum for pooled materials. `?` means the report could not resolve the spell’s material requirements.
+Open **Character Sheet → Inventory → Check Material Components**. The report lists the character’s spells with material requirements, grouped from cantrips through higher spell levels. Click a spell name or its link icon to open the character’s copy from **Actions**, including any edits made there. **Casts from stock** uses the materials owned for one target or unit per casting. A satisfied spell with entirely reusable materials shows `∞`. A number followed by `+` is a confirmed minimum for pooled materials. `?` means the report could not resolve the spell’s material requirements.
 
 ![The Check Material Components button above Equipment on the Inventory tab](docs/screenshots/inventory-button.png)
 

@@ -122,7 +122,7 @@ end
 
 local function spellReport(power, char, records, name, level)
   local ctx = SpellComponentsSelection.build(power, char, { units = 1, ignoreAll = true });
-  local result = { name = name, level = level, refs = {}, casts = math.huge, exact = true };
+  local result = { name = name, path = DB.getPath(power), level = level, refs = {}, casts = math.huge, exact = true };
   if ctx.problem then
     local components = DB.getValue(power, "components", "");
     if not SpellComponentsRules.material(components) then return nil; end

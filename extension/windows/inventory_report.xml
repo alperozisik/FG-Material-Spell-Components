@@ -76,7 +76,7 @@
         <frame name="groupbox" />
       </genericcontrol>
       <sc_table_heading name="spell_heading">
-        <bounds>49,59,176,21</bounds><sortcolumn>spell</sortcolumn>
+        <bounds>60,59,176,21</bounds><sortcolumn>spell</sortcolumn>
       </sc_table_heading>
       <sc_table_heading name="casts_heading">
         <bounds>270,59,115,21</bounds><center /><sortcolumn>casts</sortcolumn>
@@ -120,8 +120,18 @@
         <anchored height="20"><top offset="3" /><left offset="1" /><right offset="-6" /></anchored>
         <frame name="headerref" /><font>reference-groupdesc</font><center /><readonly /><nodrag /><invisible />
       </stringcontrol>
+      <linkcontrol name="spell_link">
+        <bounds>2,2,20,20</bounds><icon normal="button_link" pressed="button_link_down" /><invisible />
+        <tooltip>Open this spell from the character’s Actions tab.</tooltip>
+      </linkcontrol>
       <stringcontrol name="spell_name">
-        <bounds>14,3,233,21</bounds><font>sheettext</font><readonly /><nodrag />
+        <bounds>25,3,209,21</bounds><font>sheettext</font><readonly /><nodrag />
+        <script>
+          function onClickDown() return window.spell_link.isVisible(); end
+          function onClickRelease()
+            if window.spell_link.isVisible() then window.spell_link.activate(); return true; end
+          end
+        </script>
       </stringcontrol>
       <stringcontrol name="casts">
         <bounds>235,3,115,21</bounds><font>sheetlabel</font><center /><readonly /><nodrag />

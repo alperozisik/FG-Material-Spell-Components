@@ -54,6 +54,9 @@ assert(rows["Identify 2014"].refs[2].path == DB.getPath(feather));
 assert(rows["Snare 2014"].casts == 4 and rows["Snare 2014"].refs[1].count == 2);
 assert(rows["Revivify 2014"].casts == 2 and rows["Revivify 2014"].exact);
 assert(rows["Revivify 2024"].casts == 1 and rows["Revivify 2024"].refs[1].count == 1);
+assert(rows["Revivify 2014"].path == DB.getPath(char, "powers.id-00001"));
+assert(rows["Revivify 2024"].path == DB.getPath(char, "powers.id-00002"));
+assert(SpellComponentsInventoryReport.filterRows(ordered, "revivify 2024", "spell")[1].path == rows["Revivify 2024"].path);
 assert(#rows["Clone 2024"].refs == 2 and rows["Clone 2024"].casts == 0);
 assert(rows["Clone 2024"].refs[2].count == 0 and rows["Clone 2024"].refs[2].path == DB.getPath(vessel));
 
