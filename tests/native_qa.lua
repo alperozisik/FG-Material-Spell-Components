@@ -118,8 +118,8 @@ function onTabletopInit()
     expect(ready(fire) and not ready(modern), "focus works for free components and cannot replace a priced stone");
     equip(shield, 1); equip(focus, 1); equip(pouch, 1);
     expect(not ready(fire), "missing free materials shown without focus or pouch");
-    local bat = item(char, "Bat Guano", "Spell Components", "");
-    local sulfur = item(char, "Sulfur", "Spell Components", "");
+    local bat = item(char, "Bat Guano", "Material Component", "");
+    local sulfur = item(char, "Sulfur", "Material Component", "");
     local free = setup(fire);
     local ingredients = auto(free);
     expect(#free.groups == 2 and ingredients[1][DB.getPath(bat)] and ingredients[2][DB.getPath(sulfur)], "free ingredients match independently in one picker");

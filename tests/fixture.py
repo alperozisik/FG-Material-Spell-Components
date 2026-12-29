@@ -5,9 +5,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "local-qa"
-with zipfile.ZipFile(ROOT / "release" / "SpellComponents.mod") as release:
-    MODULE = ET.fromstring(release.read("definition.xml")).findtext("name")
-NAME = "ZZ_Spell_Components_Test"
+PACKAGE = "MaterialComponents"
+with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.mod") as release:
+    definition = ET.fromstring(release.read("definition.xml"))
+    MODULE = definition.findtext("name")
+    PRODUCT = definition.findtext("displayname")
+NAME = "ZZ_Material_Components_Test"
 QA_MODULE = MODULE + " QA catalog"
 
 
@@ -80,7 +83,7 @@ def main():
     ET.SubElement(setup, "private").text = "true"
     write(setup, campaign / "campaign.xml")
     exts = ET.Element("extensionstate", version="5.1", dataversion="20260124")
-    ET.SubElement(exts, "extension", name="SpellComponentsQA")
+    ET.SubElement(exts, "extension", name=f"{PACKAGE}QA")
     ET.SubElement(exts, "extension", name="QuickSummon")
     write(exts, campaign / "extensionstate.xml")
     mods = ET.Element("modulestate", version="5.1", dataversion="20260124")
@@ -88,24 +91,25 @@ def main():
     ET.SubElement(catalog, "loaded")
     ET.SubElement(catalog, "allow")
     write(mods, campaign / "modulestate.xml")
-    with zipfile.ZipFile(ROOT / "release" / "SpellComponents.ext") as source, \
-            zipfile.ZipFile(OUT / "SpellComponentsQA.ext", "w", zipfile.ZIP_DEFLATED) as qa:
+    with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.ext") as source, \
+            zipfile.ZipFile(OUT / f"{PACKAGE}QA.ext", "w", zipfile.ZIP_DEFLATED) as qa:
         for name in source.namelist():
             content = source.read(name)
             if name == "extension.xml":
-                content = content.replace(f"<name>{MODULE}</name>".encode(), f"<name>{MODULE} QA</name>".encode())
+                content = content.replace(f"<name>{PRODUCT}</name>".encode(), f"<name>{PRODUCT} QA</name>".encode())
                 content = content.replace(b"</base>", b'<script name="SpellComponentsNativeQA" file="scripts/native_qa.lua" /></base>')
             if name == "scripts/data.lua":
                 content = content.replace(f'moduleName = "{MODULE}"'.encode(), f'moduleName = "{QA_MODULE}"'.encode())
             qa.writestr(name, content)
         qa.write(ROOT / "tests" / "native_qa.lua", "scripts/native_qa.lua")
-    with zipfile.ZipFile(ROOT / "release" / "SpellComponents.mod") as source, \
-            zipfile.ZipFile(OUT / "SpellComponentsQA.mod", "w", zipfile.ZIP_DEFLATED) as qa:
+    with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.mod") as source, \
+            zipfile.ZipFile(OUT / f"{PACKAGE}QA.mod", "w", zipfile.ZIP_DEFLATED) as qa:
         for name in source.namelist():
             content = source.read(name)
             if name == "definition.xml":
-                for tag in ("name", "displayname"):
-                    content = content.replace(f"<{tag}>{MODULE}</{tag}>".encode(), f"<{tag}>{QA_MODULE}</{tag}>".encode())
+                content = content.replace(f"<name>{MODULE}</name>".encode(), f"<name>{QA_MODULE}</name>".encode())
+                content = content.replace(f"<displayname>{PRODUCT}</displayname>".encode(),
+                                          f"<displayname>{PRODUCT} QA catalog</displayname>".encode())
             if name == "client.xml":
                 content = content.replace(f'@{MODULE}"'.encode(), f'@{QA_MODULE}"'.encode())
                 content = content.replace(f"@{MODULE}</picture>".encode(), f"@{QA_MODULE}</picture>".encode())

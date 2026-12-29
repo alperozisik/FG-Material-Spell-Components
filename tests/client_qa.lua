@@ -337,7 +337,7 @@ function onTabletopInit()
     DB.addHandler("charsheet.id-00001.spellcomponents.clientqa", "onUpdate", hostReport);
     for _, node in ipairs(DB.getChildrenGlobal("item")) do
       if DB.getModule(node) == SpellComponentsData.moduleName then
-        assert(DB.getCategory(node) ~= "Spell Components", "A module item kept the legacy Items group");
+        assert(DB.getCategory(node) == "Material Components", "A module item has the wrong Items group");
       end
     end
     Debug.console("SC INDEX QA", "PASS module group name on loaded records and earlier campaign edits");

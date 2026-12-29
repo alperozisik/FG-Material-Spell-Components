@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <string name="option_header_spellcomponents">Material Spell Components</string>
+  <string name="option_header_spellcomponents">Material Components</string>
   <string name="option_label_spellcomponents_mode">Cast validation</string>
   <string name="option_label_spellcomponents_shop">Open component shop</string>
   <string name="option_label_spellcomponents_hands">Ignore hand availability</string>

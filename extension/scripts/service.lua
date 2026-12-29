@@ -130,9 +130,9 @@ local function atomic(run)
   if not ok then
     for index = #undo, 1, -1 do
       local reversed, reason = pcall(undo[index]);
-      if not reversed then Debug.console("Spell Components rollback", reason); end
+      if not reversed then Debug.console("Material Components rollback", reason); end
     end
-    Debug.console("Spell Components transaction", message);
+    Debug.console("Material Components transaction", message);
     return false, "The transaction failed. Check the FG console.";
   end
   return true, message, result;
@@ -315,7 +315,7 @@ local function runOnce(char, request)
   DB.setValue(entry, "status", "string", "processing");
   local called, ok, reason, report = pcall(execute, char, request);
   if not called then
-    Debug.console("Spell Components host request", ok);
+    Debug.console("Material Components host request", ok);
     ok, reason = false, "Host could not process the request. Check the FG console.";
   end
   if ok then
@@ -323,7 +323,7 @@ local function runOnce(char, request)
     if report then
       local published, errorMessage = pcall(SpellComponentsConsumption.publish, report);
       if not published then
-        Debug.console("Material Spell Components chat", errorMessage);
+        Debug.console("Material Components chat", errorMessage);
       elseif report.replacesCast then
         reason = MATERIAL_CHAT_SENT;
         DB.setValue(entry, "summary", "string", reason);
@@ -385,7 +385,7 @@ function refresh(char)
 end
 
 function status(message)
-  ChatManager.SystemMessage("Material Spell Components | " .. message);
+  ChatManager.SystemMessage("Material Components | " .. message);
 end
 
 local function initCharacter(char)

@@ -1,20 +1,20 @@
-# Material Spell Components
+# Material Components
 
-**Version 0.8.5 · Playtest · Fantasy Grounds Unity 5E**
+**Version 0.8.6 · Playtest · Fantasy Grounds Unity 5E**
 
-Track material components for 2014 (Legacy) and 2024 spells. The extension checks a character’s inventory when they cast, records consumed materials, and provides an inventory checklist. The player-shareable module adds a spoiler-free reference book and catalogue under **Library → Books**. Both packages display the name **Material Spell Components** in Fantasy Grounds.
+Track material components for 2014 (Legacy) and 2024 spells. The extension checks a character’s inventory when they cast, records consumed materials, and provides an inventory checklist. The player-shareable module adds a spoiler-free reference book and catalogue under **Library → Books**. Both packages display the name **Material Components** in Fantasy Grounds.
 
 ## Install
 
 Download both files from the same [GitHub release](https://github.com/alperozisik/FG-Material-Spell-Components/releases).
 
-1. Copy `SpellComponents.ext` to the `extensions` folder in your Fantasy Grounds data directory.
-2. Copy `SpellComponents.mod` to the `modules` folder in the same directory.
-3. Enable **Material Spell Components** in the campaign’s extension list before launching the campaign.
-4. **Load the module in each campaign.** As GM, open **Library → Modules → Activation**, find **Material Spell Components**, and click **Load**. Copying the `.mod` file only adds it to the module list.
+1. Copy `MaterialComponents.ext` to the `extensions` folder in your Fantasy Grounds data directory.
+2. Copy `MaterialComponents.mod` to the `modules` folder in the same directory.
+3. Enable **Material Components** in the campaign’s extension list before launching the campaign.
+4. **Load the module in each campaign.** As GM, open **Library → Modules → Activation**, find **Material Components**, and click **Load**. Copying the `.mod` file only adds it to the module list.
 5. Load your campaign’s 2014 and/or 2024 spell and equipment modules. The shared catalogue links to matching records from loaded sources.
 
-After replacing the extension file, quit and reopen Fantasy Grounds so it loads the new package. Version 0.8.3 was playtested on Fantasy Grounds Unity 5.1.19.
+When upgrading from 0.8.5 or earlier, quit Fantasy Grounds and move the older extension and module packages out of the data folders before copying the two new files. Reopen Fantasy Grounds and enable **Material Components** in each campaign’s extension list. Version 0.8.3 was playtested on Fantasy Grounds Unity 5.1.19.
 
 ### Installing one package
 
@@ -25,7 +25,7 @@ After replacing the extension file, quit and reopen Fantasy Grounds so it loads 
 
 ### Give players access
 
-We recommend sharing this spoiler-free module with players. As GM, set its player access to **Allow** (green check) in **Module Activation**. Have each player open **Library → Modules → Activation** and click **Load** for **Material Spell Components**. With the extension enabled, players can see what is missing in **Check Material Components** and open or drag a matching item into their inventory when its record is available. Players can also browse the book under **Library → Books**.
+We recommend sharing this spoiler-free module with players. As GM, set its player access to **Allow** (green check) in **Module Activation**. Have each player open **Library → Modules → Activation** and click **Load** for **Material Components**. With the extension enabled, players can see what is missing in **Check Material Components** and open or drag a matching item into their inventory when its record is available. Players can also browse the book under **Library → Books**.
 
 ## Cast a spell
 
@@ -37,7 +37,7 @@ Use the character’s standard **Use Power** or **Cast** button. When materials 
 
 **Remember reusable items** saves the selected inventory records and their locations for that spell. Moving the item or its container invalidates the remembered selection. Current equipment, hand availability, and focus eligibility are checked again. If remembered choices cover every requirement, the picker is skipped. Use `/msc forget` to clear your saved selections for this campaign.
 
-When a spell also triggers Quick Summon, the materials picker comes first. Fantasy Grounds and any existing slot automation continue to manage spell slots. Resolve Ready, Counterspell, and interrupted casts at the table.
+When a spell also triggers [Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view), the materials picker comes first. Fantasy Grounds and any existing slot automation continue to manage spell slots. Resolve Ready, Counterspell, and interrupted casts at the table.
 
 ### Equipment, hands, and containers
 
@@ -79,7 +79,7 @@ The public chat message identifies the character, spell, and materials. It repor
 
 For **Revivify (2014)**, you can select 300 diamonds worth 1 gp each to meet the 300 gp total. **Revivify (2024)** requires one diamond worth at least 300 gp. Using a 500 gp diamond consumes that whole stone and reports the 200 gp above the minimum.
 
-Use `/msc unconsume` to restore the most recent inventory deduction. Players can restore their own deductions. The GM can restore the latest deduction across the campaign. The command restores inventory only and can be used if you cancel a later Fantasy Grounds or Quick Summon dialog after approving the materials.
+Use `/msc unconsume` to restore the most recent inventory deduction. Players can restore their own deductions. The GM can restore the latest deduction across the campaign. The command restores inventory only and can be used if you cancel a later Fantasy Grounds or [Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view) dialog after approving the materials.
 
 For spells with variable costs, use **Units** to set the applicable quantity, such as a target count or Hit Dice. The **Components** window also provides **Optional consumption**, **Consume Delayed**, and a switch for casts from items that waive components.
 
@@ -98,7 +98,7 @@ Each material row shows the quantity owned. Click its item link to open the reco
 ## Find, buy, and exchange materials
 
 - **Items → Material Components** opens the shared catalogue with **Item**, **Price (gp)**, **Weight**, and **Spell** columns. One item can appear under several spells. Item and spell links open the corresponding records. A spell gets edition labels when both its 2014 and 2024 versions are listed. Generic weapon requirements are checked during casting. A qualifying ordinary or magical weapon can satisfy the requirement when it meets the spell’s type and value.
-- **Actions → Components → Shop for Spell** opens offers for a selected character spell. The GM enables buying under **Options → Material Spell Components → Open component shop**. **Buy** debits the character’s standard Treasure coins and adds the item to the inventory. If an offer says **Ask GM for price**, the GM can set the price on a campaign item record. Where loaded sources provide an exact match, offers use the original standard gear or gemstone record.
+- **Actions → Components → Shop for Spell** opens offers for a selected character spell. The GM enables buying under **Options → Material Components → Open component shop**. **Buy** debits the character’s standard Treasure coins and adds the item to the inventory. If an offer says **Ask GM for price**, the GM can set the price on a campaign item record. Where loaded sources provide an exact match, offers use the original standard gear or gemstone record.
 - In **Actions → Components**, switch to **Shop catalog** to browse the extension’s stocked components. Select a diamond denomination and use **Exchange Diamonds** to trade carried stones for equal value in other denominations. Diamond dust and whole diamonds are separate materials.
 
 In the shared catalogue and inventory checklist, the **Search** field applies a case-insensitive search across columns when you press **Enter**. Right-click the field to clear the filter. Click a heading to sort, then click it again to reverse the order. The checklist sorts within spell-level groups.
@@ -109,7 +109,7 @@ Weights are in pounds per unit. Standard equipment uses its source weight. Dedic
 
 ## Settings
 
-Open **Options → Material Spell Components**. GM settings apply to the entire campaign. Per-user settings apply only to the person who changes them, whether they are a player or the GM.
+Open **Options → Material Components**. GM settings apply to the entire campaign. Per-user settings apply only to the person who changes them, whether they are a player or the GM.
 
 | Setting | Default | Scope | Effect |
 | --- | --- | --- | --- |
@@ -159,4 +159,4 @@ python -B build/build.py
 python -B tests/check.py
 ```
 
-The tests use Lua 5.1 through Lupa. Run `python -B tests/fixture.py` for the local GM fixture or `python -B tests/client_fixture.py` for the private LAN fixture. For the LAN test, install the generated QA extension and catalogue, host `ZZ_Spell_Components_Client_Test`, and select **Component LAN Test Cleric** in a second FG instance. The console records the client checks.
+The tests use Lua 5.1 through Lupa. Run `python -B tests/fixture.py` for the local GM fixture or `python -B tests/client_fixture.py` for the private LAN fixture. For the LAN test, install the generated QA extension and catalogue, host `ZZ_Material_Components_Client_Test`, and select **Component LAN Test Cleric** in a second FG instance. The console records the client checks.

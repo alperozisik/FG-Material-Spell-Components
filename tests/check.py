@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "local-tools"), str(ROOT / "build")]
 from lupa.lua51 import LuaRuntime
 
-from build import MODULE, STANDARD_GEAR, compile_data
+from build import MODULE, PACKAGE, PRODUCT, STANDARD_GEAR, compile_data
 from fixture import NAME, OUT, main as make_fixture
 
 runtime = LuaRuntime(unpack_returned_tuples=True)
@@ -25,7 +25,7 @@ def load_scripts():
                     "consumption": "SpellComponentsConsumption", "service": "SpellComponents",
                     "cast": "SpellComponentsCast", "catalog": "SpellComponentsCatalog",
                     "inventory_report": "SpellComponentsInventoryReport", "table_view": "SpellComponentsTable"}
-    ext = ROOT / "release" / "SpellComponents.ext"
+    ext = ROOT / "release" / f"{PACKAGE}.ext"
     with zipfile.ZipFile(ext) as archive:
         assert archive.testzip() is None
         for filename in archive.namelist():
@@ -46,7 +46,7 @@ def load_scripts():
 
 
 def test_search_control():
-    with zipfile.ZipFile(ROOT / "release" / "SpellComponents.ext") as archive:
+    with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.ext") as archive:
         table = ET.fromstring(archive.read("windows/table.xml"))
         script = table.find("./template[@name='sc_table_search']/stringcontrol/script").text
         for filename in ("catalog", "inventory_report", "spell_shop"):
@@ -82,7 +82,7 @@ def test_search_control():
 
 
 def test_quantity_editor():
-    with zipfile.ZipFile(ROOT / "release" / "SpellComponents.ext") as archive:
+    with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.ext") as archive:
         source = archive.read("scripts/confirm_row.lua").decode("utf-8")
         ui = ET.fromstring(archive.read("windows/components.xml"))
         editor = ui.find(".//stringcontrol[@name='edit_quantity']/script").text
@@ -135,11 +135,13 @@ def test_catalogue():
     assert all(item["kind"] not in STANDARD_GEAR for item in catalog.values())
     for value in catalog.values():
         assert value["weight"] > 0 and value["price"] > 0
-    with zipfile.ZipFile(ROOT / "release" / "SpellComponents.mod") as archive:
+    with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.mod") as archive:
         assert archive.testzip() is None
-        assert ET.fromstring(archive.read("definition.xml")).findtext("name") == MODULE
-        with zipfile.ZipFile(ROOT / "release" / "SpellComponents.ext") as ext:
-            assert ET.fromstring(ext.read("extension.xml")).findtext("properties/name") == MODULE
+        definition = ET.fromstring(archive.read("definition.xml"))
+        assert definition.findtext("name") == MODULE
+        assert definition.findtext("displayname") == PRODUCT
+        with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.ext") as ext:
+            assert ET.fromstring(ext.read("extension.xml")).findtext("properties/name") == PRODUCT
             assert ext.read("thumbnail.png") == archive.read("thumbnail.png")
         root = ET.fromstring(archive.read("client.xml"))
         stock = root.findall("./item/category/*")
@@ -172,7 +174,9 @@ def test_catalogue():
         assert all(small < large for small, large in zip(weights, weights[1:]))
         assert "dried pea" in root.find("./item/category/sc_diamond_10000").findall("description/p")[1].text
         assert "walnut" in root.find("./item/category/sc_diamond_1000000").findall("description/p")[1].text
-        assert root.find("./item/category").attrib["name"] == MODULE
+        assert root.find("./item/category").attrib["name"] == PRODUCT
+        assert root.findtext("./library/spellcomponents/name") == PRODUCT
+        assert root.findtext("./reference/refmanualindex/chapters/catalogue/name") == PRODUCT
         assert not root.findall(".//spell")
         assert {x.tag for x in root} == {"item", "library", "reference"}
         assert len(root.findall("./reference/refmanualindex/chapters/*/subchapters/*/refpages/*")) == 2

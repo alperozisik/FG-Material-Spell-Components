@@ -2,9 +2,9 @@
 import xml.etree.ElementTree as ET
 import zipfile
 
-from fixture import MODULE, NAME, OUT, QA_MODULE, ROOT, field, main as make_base, write
+from fixture import MODULE, NAME, OUT, PACKAGE, PRODUCT, QA_MODULE, ROOT, field, main as make_base, write
 
-CLIENT = "ZZ_Spell_Components_Client_Test"
+CLIENT = "ZZ_Material_Components_Client_Test"
 
 
 def main():
@@ -22,7 +22,7 @@ def main():
         (1, "Backpack", "Adventuring Gear", "", "", ""),
         (2, "Greatsword", "Weapon", "Martial Melee", "Heavy, Two-Handed", ""),
         (3, "Component Pouch", "Adventuring Gear", "", "", "Belt"),
-        (4, "Filled Gilded Acorn (200 gp)", "Spell Components", "", "", "Component Pouch"),
+        (4, "Filled Gilded Acorn (200 gp)", "Material Component", "", "", "Component Pouch"),
     ):
         node = ET.SubElement(inventory, f"id-{number:05d}")
         for key, value in (("name", name), ("type", category), ("subtype", sub),
@@ -36,15 +36,15 @@ def main():
     setup.find("port").text = "1802"
     write(setup, campaign / "campaign.xml")
     exts = ET.parse(original / "extensionstate.xml").getroot()
-    exts.find("./extension[@name='SpellComponentsQA']").set("name", "SpellComponentsClientQA")
+    exts.find(f"./extension[@name='{PACKAGE}QA']").set("name", f"{PACKAGE}ClientQA")
     write(exts, campaign / "extensionstate.xml")
     write(ET.parse(original / "modulestate.xml").getroot(), campaign / "modulestate.xml")
-    with zipfile.ZipFile(ROOT / "release" / "SpellComponents.ext") as source, \
-            zipfile.ZipFile(OUT / "SpellComponentsClientQA.ext", "w", zipfile.ZIP_DEFLATED) as qa:
+    with zipfile.ZipFile(ROOT / "release" / f"{PACKAGE}.ext") as source, \
+            zipfile.ZipFile(OUT / f"{PACKAGE}ClientQA.ext", "w", zipfile.ZIP_DEFLATED) as qa:
         for name in source.namelist():
             content = source.read(name)
             if name == "extension.xml":
-                content = content.replace(f"<name>{MODULE}</name>".encode(), f"<name>{MODULE} Client QA</name>".encode())
+                content = content.replace(f"<name>{PRODUCT}</name>".encode(), f"<name>{PRODUCT} Client QA</name>".encode())
                 content = content.replace(b"</base>", b'<script name="SpellComponentsClientQA" file="scripts/client_qa.lua" /></base>')
             if name == "scripts/data.lua":
                 content = content.replace(f'moduleName = "{MODULE}"'.encode(), f'moduleName = "{QA_MODULE}"'.encode())

@@ -11,6 +11,10 @@ from pathlib import Path
 from recipes import DIAMONDS, ITEMS, LEGACY, NOTES, RECIPES, STANDARD_GEAR
 
 ROOT = Path(__file__).resolve().parents[1]
+PRODUCT = "Material Components"
+PACKAGE = "MaterialComponents"
+AUTHOR = "Alper Özışık"
+# Fantasy Grounds uses this historical ID in saved module links and permissions.
 MODULE = "Material Spell Components"
 MODULE_FILES = ROOT / "module"
 PICTURE_DIR = "images/material-components"
@@ -177,7 +181,7 @@ def add_book(root, catalog):
     index = ET.SubElement(reference, "refmanualindex")
     content = ET.SubElement(reference, "refmanualdata")
     chapter = ET.SubElement(ET.SubElement(index, "chapters"), "catalogue")
-    value(chapter, "name", MODULE)
+    value(chapter, "name", PRODUCT)
     value(chapter, "order", 1, "number")
     section = ET.SubElement(ET.SubElement(chapter, "subchapters"), "material_components")
     value(section, "name", "Player guide and catalogue")
@@ -225,7 +229,7 @@ def module_xml(catalog, pictures, descriptions):
         ET.SubElement(desc, "p").text = size
 
     root = ET.Element("root", version="4.0")
-    item_root = ET.SubElement(ET.SubElement(root, "item"), "category", name=MODULE)
+    item_root = ET.SubElement(ET.SubElement(root, "item"), "category", name=PRODUCT)
     for key, item in sorted(catalog.items()):
         if item["native"]:
             continue
@@ -243,11 +247,11 @@ def module_xml(catalog, pictures, descriptions):
         add_description(row, item["kind"], item["value"])
     library = ET.SubElement(root, "library")
     lib = ET.SubElement(library, "spellcomponents", static="true")
-    value(lib, "name", MODULE)
+    value(lib, "name", PRODUCT)
     value(lib, "categoryname", "Equipment")
     item = ET.SubElement(ET.SubElement(lib, "entries"), "catalog")
     window_link(item, "librarylink", "reference_manual", "reference.refmanualindex")
-    value(item, "name", MODULE)
+    value(item, "name", PRODUCT)
     add_book(root, {key: item for key, item in catalog.items() if not item["native"]})
     references = ET.SubElement(root.find("reference"), "componentitems")
     for kind, (name, weight, stocked) in sorted(ITEMS.items()):
@@ -266,8 +270,8 @@ def module_xml(catalog, pictures, descriptions):
 
 def definition_xml():
     root = ET.Element("root")
-    for tag, text in (("name", MODULE), ("displayname", MODULE), ("category", "Equipment"),
-                      ("author", "Spell Components"), ("ruleset", "5E")):
+    for tag, text in (("name", MODULE), ("displayname", PRODUCT), ("category", "Equipment"),
+                      ("author", AUTHOR), ("ruleset", "5E")):
         ET.SubElement(root, tag).text = text
     return xml_bytes(root)
 
@@ -295,14 +299,14 @@ def package():
         w.writerows(report)
     pictures = json.loads((MODULE_FILES / "item-pictures.json").read_text(encoding="utf-8"))
     descriptions = json.loads((MODULE_FILES / "item-descriptions.json").read_text(encoding="utf-8"))
-    with zipfile.ZipFile(release / "SpellComponents.mod", "w", zipfile.ZIP_DEFLATED) as out:
+    with zipfile.ZipFile(release / f"{PACKAGE}.mod", "w", zipfile.ZIP_DEFLATED) as out:
         out.writestr("definition.xml", definition_xml())
         out.writestr("client.xml", module_xml(catalog, pictures, descriptions))
         for filename in sorted(set(pictures.values())):
             path = f"{PICTURE_DIR}/{filename}"
             out.write(MODULE_FILES / path, path)
         out.write(ROOT / "extension" / "thumbnail.png", "thumbnail.png")
-    with zipfile.ZipFile(release / "SpellComponents.ext", "w", zipfile.ZIP_DEFLATED) as out:
+    with zipfile.ZipFile(release / f"{PACKAGE}.ext", "w", zipfile.ZIP_DEFLATED) as out:
         for path in sorted((ROOT / "extension").rglob("*")):
             if path.is_file():
                 out.write(path, path.relative_to(ROOT / "extension").as_posix())

@@ -1,10 +1,15 @@
+local LEGACY_MODULE_CATEGORIES = {
+  ["Spell Components"] = true,
+  ["Material Spell Components"] = true,
+};
+
 local function updateModuleCategory(module)
   if module ~= SpellComponentsData.moduleName then return; end
   -- Campaign overrides can retain the category from the old module.
   for _, node in ipairs(DB.getChildrenGlobal("item")) do
-    if DB.getModule(node) == module and DB.getCategory(node) == "Spell Components"
+    if DB.getModule(node) == module and LEGACY_MODULE_CATEGORIES[DB.getCategory(node)]
         and SpellComponentsData.items[DB.getValue(node, "sc_key", "")] then
-      DB.setCategory(DB.getPath(node), "Material Spell Components");
+      DB.setCategory(DB.getPath(node), "Material Components");
     end
   end
 end
