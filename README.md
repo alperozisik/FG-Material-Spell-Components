@@ -41,7 +41,7 @@ When a spell also triggers [Quick Summon](https://forge.fantasygrounds.com/shop/
 
 - Set each material you intend to use to **Equipped**.
 - To use a **Spell Component Pouch**, equip the pouch and its contents, then set the material’s **Location** to the pouch’s exact inventory name. Leave the pouch’s own Location blank or set it to `Belt` to treat it as worn. A free hand can reach those contents without an extra retrieval action. A pouch or material inside a backpack or Bag of Holding requires retrieval. Update the inventory after retrieving the item, then click **Refresh**. Give containers distinct names so location links resolve correctly.
-- A valid focus or a Component Pouch can substitute for ordinary materials. Bring the required materials for spells that specify a price or consume them. For a multiclass character, use **Tradition** in the **Components** window to specify which spellcasting tradition applies to a spell.
+- A valid focus or a Component Pouch can substitute for ordinary materials. Bring the required materials for spells that specify a price or consume them. For a multiclass character, use **Tradition** (the spellcasting focus type for the class that grants the spell) in the **Components** window.
 - **Ignore availability** overrides equipment, hand, and location checks for the current attempt. The selected items still need to meet the material, quantity, and value requirements. The per-user hand and location settings can be changed independently under **Options**.
 
 ### How the picker counts hands
