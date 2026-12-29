@@ -6,15 +6,13 @@ Track material components for 2014 (Legacy) and 2024 spells. The extension check
 
 ## Install
 
-Download both files from the same [GitHub release](https://github.com/alperozisik/FG-Material-Spell-Components/releases).
+Quit Fantasy Grounds and download both files from the same [GitHub release](https://github.com/alperozisik/FG-Material-Spell-Components/releases).
 
 1. Copy `MaterialComponents.ext` to the `extensions` folder in your Fantasy Grounds data directory.
 2. Copy `MaterialComponents.mod` to the `modules` folder in the same directory.
 3. Enable **Material Components** in the campaign’s extension list before launching the campaign.
 4. **Load the module in each campaign.** As GM, open **Library → Modules → Activation**, find **Material Components**, and click **Load**. Copying the `.mod` file only adds it to the module list.
 5. Load your campaign’s 2014 and/or 2024 spell and equipment modules. The shared catalogue links to matching records from loaded sources.
-
-When upgrading from 0.8.5 or earlier, quit Fantasy Grounds and move the older extension and module packages out of the data folders before copying the two new files. Reopen Fantasy Grounds and enable **Material Components** in each campaign’s extension list. Version 0.8.3 was playtested on Fantasy Grounds Unity 5.1.19.
 
 ### Installing one package
 
@@ -146,7 +144,7 @@ The quantity replaces the previous shop count. For example, entering `3` when 2 
 
 A complete stack removal can leave an empty inventory row on a connected player’s sheet. The consumed quantity is removed from stock. If Fantasy Grounds recreates the empty row at the original record path, `/msc unconsume` fills it when restoring the item.
 
-The 0.8.x LAN playtest covered player and GM undo scopes and verified that players could open links to consumed items. The 0.8.3 retest confirmed that a restored **Equipped** diamond could be used again immediately.
+LAN playtests covered player and GM undo scopes and verified that players could open links to consumed items and immediately reuse a restored **Equipped** diamond.
 
 ## Build and test
 
