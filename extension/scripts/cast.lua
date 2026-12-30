@@ -140,17 +140,23 @@ local function remembered(state)
   if state.context.problem or not saved or saved.identity ~= state.context.spellIdentity or saved.units ~= state.context.units then
     return false;
   end
+  local ctx = state.context;
+  if saved.ignoreAll then
+    local rememberedOptions = options(state);
+    rememberedOptions.ignoreAll = true;
+    ctx = SpellComponentsSelection.build(state.power, state.char, rememberedOptions);
+  end
   local all = true;
-  for index = 1, #state.context.groups do
+  for index = 1, #ctx.groups do
     local group = saved.picks[tostring(index)];
     local matches = group ~= nil;
     if group then
       for id, trail in pairs(group.locations) do
-        local candidate = state.context.candidates[index].byId[id];
+        local candidate = ctx.candidates[index].byId[id];
         if not candidate or (candidate.row.locationTrail or id) ~= trail then matches = false; break; end
       end
     end
-    if matches and SpellComponentsSelection.rememberable(state.context, index, group.quantities) then
+    if matches and SpellComponentsSelection.rememberable(ctx, index, group.quantities) then
       state.picks[index] = copyPicks(group.quantities);
       state.remember = true;
     else
@@ -158,16 +164,19 @@ local function remembered(state)
       all = false;
     end
   end
-  return all and SpellComponentsSelection.validate(state.context, state.picks) ~= nil;
+  if all and SpellComponentsSelection.validate(ctx, state.picks) then
+    state.context, state.ignoreAll = ctx, saved.ignoreAll;
+    return true;
+  end
+  if saved.ignoreAll then rebuild(state); end
+  return false;
 end
 
 local function save(state)
   local key = DB.getPath(state.power);
-  local saved = { identity = state.context.spellIdentity, units = state.context.units, picks = {} };
+  local saved = { identity = state.context.spellIdentity, units = state.context.units, ignoreAll = state.ignoreAll == true, picks = {} };
   if state.remember then
-    local normal = options(state);
-    normal.ignoreAll = false;
-    local ctx = SpellComponentsSelection.build(state.power, state.char, normal);
+    local ctx = SpellComponentsSelection.build(state.power, state.char, options(state));
     for index, picks in pairs(state.picks) do
       if ctx.groups[index] and SpellComponentsSelection.rememberable(ctx, index, picks) then
         local group = { quantities = copyPicks(picks), locations = {}, inventory = {} };
@@ -305,6 +314,7 @@ function onTabletopInit()
   if originalAddPower then PowerManager.addPower = onAddPower; end
   installCastOutput();
   DB.addHandler("charsheet.*.inventorylist.*.location", "onUpdate", forgetMoved);
+  DB.addHandler("charsheet.*.inventorylist.*.carried", "onUpdate", forgetMoved);
   DB.addHandler("charsheet.*.inventorylist.*", "onDelete", forgetMoved);
   installed = true;
 end

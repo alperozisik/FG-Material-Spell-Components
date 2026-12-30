@@ -58,16 +58,16 @@ Use the character’s standard **Use Power** or **Cast** button. When materials 
 
 ![Use Material Components shows the spell link, requirements on the left, inventory choices on the right, and Auto Select and Use Materials at the bottom](docs/screenshots/use-materials.png)
 
-**Remember reusable items** saves the selected inventory records and their locations for that spell. Moving the item or its container invalidates the remembered selection. Current equipment, hand availability, and focus eligibility are checked again. If remembered choices cover every requirement, the picker is skipped. Use `/msc forget` to clear your saved selections for this campaign.
+**Remember reusable items** saves the selected inventory records and their locations for that spell. Moving or changing the equipment status of an item or its container invalidates the remembered selection. If every requirement is still covered by remembered reusable items, the picker is skipped. Selecting **Ignore availability** and **Remember reusable items** together remembers the override for that selection. Material identity, value and quantity are checked again. If any requirement needs a new selection, the picker opens with the override unchecked. Use `/msc forget` to clear your saved selections for this campaign.
 
 When a spell also triggers [Quick Summon](https://forge.fantasygrounds.com/shop/items/3895/view), the materials picker comes first. Fantasy Grounds and any existing slot automation continue to manage spell slots. Resolve Ready, Counterspell, and interrupted casts at the table.
 
 ### Equipment, hands, and containers
 
 - Set each material you intend to use to **Equipped**.
-- To use a **Spell Component Pouch**, equip the pouch and its contents, then set the material’s **Location** to the pouch’s exact inventory name. Leave the pouch’s own Location blank or set it to `Belt` to treat it as worn. A free hand can reach those contents without an extra retrieval action. A pouch or material inside a backpack or Bag of Holding requires retrieval. Update the inventory after retrieving the item, then click **Refresh**. Give containers distinct names so location links resolve correctly.
+- To use a **Spell Component Pouch**, equip the pouch and its contents, then set the material’s **Location** to the pouch’s inventory name. Leave the pouch’s own location blank, use `Belt` or `Waist`, or enter the name of an equipped belt worn at the waist, such as **Belt of Hill Giant Strength**. A free hand can reach those contents without an extra retrieval action. If multiple component pouches share a name, Fantasy Grounds stores only that name and the extension uses the most accessible matching pouch. Give them distinct names, such as **Component Pouch (Worn)** and **Component Pouch (Spare)**, to record the exact pouch. A backpack or Bag of Holding still requires retrieval.
 - A valid focus or a Component Pouch can substitute for ordinary materials. Bring the required materials for spells that specify a price or consume them. For a multiclass character, use **Tradition** (the spellcasting focus type for the class that grants the spell) in the **Components** window.
-- **Ignore availability** overrides equipment, hand, and location checks for the current attempt. The selected items still need to meet the material, quantity, and value requirements. The per-user hand and location settings can be changed independently under **Options**.
+- **Ignore availability** overrides equipment, hand, and location checks in the picker. The selected items still need to meet the material, quantity, and value requirements. The per-user hand and location settings can be changed independently under **Options**.
 
 ### How the picker counts hands
 

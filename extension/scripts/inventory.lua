@@ -131,6 +131,9 @@ local function kindFor(item, name, feet, materialName)
   if feet then return "rope"; end
   local compact = SpellComponentsRules.normalize(name);
   if COMMON_ITEMS[compact] then return COMMON_ITEMS[compact]; end
+  if name:match("^component%s+pouch%f[^%w]") or name:match("^spell%s+component%s+pouch%f[^%w]") then
+    return "component-pouch";
+  end
   if compact:find("^holywater") then return "holy-water"; end
   if EMBLEMS[compact] or compact:find("^holysymbol") or category:find("holy symbol", 1, true)
       or properties:find("holy symbol", 1, true) then return "holy-symbol"; end
@@ -179,22 +182,12 @@ local function handsAtLocation(location)
   return 0;
 end
 
-local function locationAccess(item, byName, visited)
-  if visited[item.id] then return 3, "Container loop"; end
-  visited[item.id] = true;
-  if item.carried == 0 then return 3, "Not carried"; end
-  if item.location == "" then
-    if item.carried == 2 then return 0, "Equipped"; end
-    return 1, "Carried, unequipped";
-  end
-  local containers = byName[item.location];
-  local hands = not containers and handsAtLocation(item.location) or 0;
-  if item.location == "belt" or item.location == "at belt" or hands > 0 then
-    return item.carried == 2 and 0 or 1, item.location, hands;
-  end
-  if not containers or #containers ~= 1 then return 3, "Container location needs review: " .. item.location; end
-  local parent = containers[1];
-  local parentAccess = locationAccess(parent, byName, visited);
+local function waistLocation(location)
+  return location == "" or location == "belt" or location == "at belt"
+    or location == "waist" or location == "at waist" or location == "around waist";
+end
+
+local function accessThrough(item, parent, parentAccess, support)
   if item.emblem and parent.shield then
     if not parent.equippedShield then return 2, "Shield must be Equipped: " .. parent.name, nil, true; end
     if parentAccess ~= 0 or parent.identification == 0 then return 3, "Inaccessible shield: " .. parent.name, nil, true; end
@@ -207,12 +200,52 @@ local function locationAccess(item, byName, visited)
     or type:find("portablehole", 1, true);
   local label = parent.name;
   if parent.location ~= "" then label = label .. " / " .. parent.location; end
-  local worn = parent.location == "" or parent.location == "belt" or parent.location == "at belt";
+  if item.kind == "component-pouch" and parent.wearableBelt and parentAccess == 0 and waistLocation(parent.location) then
+    return item.carried == 2 and 0 or 1, label;
+  end
+  local worn = waistLocation(parent.location) or (support and support.wearableBelt and waistLocation(support.location));
   if quick and parentAccess == 0 and worn then return item.carried == 2 and 0 or 1, label; end
   if quick and not worn and parentAccess == 0 then return 2, label .. " (pouch is not worn)"; end
   if extradimensional then return 2, label .. " (retrieval action)"; end
   if quick then return math.max(1, parentAccess), label; end
   return 2, label .. " (retrieval action)";
+end
+
+local function locationAccess(item, byName, visited)
+  if visited[item.id] then return 3, "Container loop"; end
+  if item.identification == 0 then return 3, "Unidentified item"; end
+  if item.carried == 0 then return 3, "Not carried"; end
+  if item.location == "" then
+    if item.carried == 2 then return 0, "Equipped"; end
+    return 1, "Carried, unequipped";
+  end
+  local containers = byName[item.location];
+  local hands = not containers and handsAtLocation(item.location) or 0;
+  if waistLocation(item.location) or hands > 0 then
+    return item.carried == 2 and 0 or 1, item.location, hands;
+  end
+  if not containers then return 3, "Container location needs review: " .. item.location; end
+  if #containers > 1 then
+    -- FG records only the container name. Resolve material access through an available
+    -- pouch, but require a distinct name to store one pouch inside another.
+    if item.kind == "component-pouch" then return 3, "Container location needs review: " .. item.location; end
+    for _, parent in ipairs(containers) do
+      if parent.kind ~= "component-pouch" then return 3, "Container location needs review: " .. item.location; end
+    end
+  end
+  local bestAccess, bestReason, bestHands, bestMounted, bestParent, bestParentAccess;
+  visited[item.id] = true;
+  for _, parent in ipairs(containers) do
+    local access, _, _, _, support = locationAccess(parent, byName, visited);
+    local available, reason, handSlots, mounted = accessThrough(item, parent, access, support);
+    if not bestAccess or available < bestAccess or (available == bestAccess and
+        (access < bestParentAccess or (access == bestParentAccess and parent.id < bestParent.id))) then
+      bestAccess, bestReason, bestHands, bestMounted, bestParent = available, reason, handSlots, mounted, parent;
+      bestParentAccess = access;
+    end
+  end
+  visited[item.id] = nil;
+  return bestAccess, bestReason, bestHands, bestMounted, bestParent;
 end
 
 local function locationTrail(row, byName, visited, nodes)
@@ -221,8 +254,9 @@ local function locationTrail(row, byName, visited, nodes)
   nodes[row.id] = true;
   local path = row.id .. "=" .. row.location;
   local parents = byName[row.location];
-  if parents and #parents == 1 then
-    path = path .. ">" .. locationTrail(parents[1], byName, visited, nodes);
+  if row.locationParent then
+    for _, parent in ipairs(parents) do nodes[parent.id] = true; end
+    path = path .. ">" .. locationTrail(row.locationParent, byName, visited, nodes);
   end
   return path;
 end
@@ -368,24 +402,25 @@ function snapshot(char)
     row.location = lower(DB.getValue(node, "location", ""));
     row.identification = DB.getValue(node, "isidentified", 1);
     row.category = lower(DB.getValue(node, "type", ""));
+    row.wearableBelt = short:match("^belt%f[^%w]") ~= nil and not short:match("^belt%s+pouch%f[^%w]");
     row.shield = row.category == "shield" or lower(DB.getValue(node, "subtype", "")) == "shield" or row.normalName == "shield";
     row.equippedShield = row.shield and row.carried == 2 and row.count > 0;
     row.emblem = row.kind == "holy-symbol" and EMBLEMS[row.normalName] == true;
 
-    byName[short] = byName[short] or {};
-    table.insert(byName[short], row);
+    if row.count > 0 then
+      byName[short] = byName[short] or {};
+      table.insert(byName[short], row);
+    end
     table.insert(result, row);
   end
   for _, row in ipairs(result) do
-    local access, reason, locationHands, mountedOnShield = locationAccess(row, byName, {});
-    row.access, row.reason, row.mountedOnShield = access, reason, mountedOnShield;
+    local access, reason, locationHands, mountedOnShield, parent = locationAccess(row, byName, {});
+    row.access, row.reason, row.mountedOnShield, row.locationParent = access, reason, mountedOnShield, parent;
     assignHands(row, locationHands);
+  end
+  for _, row in ipairs(result) do
     row.locationNodes = {};
     row.locationTrail = locationTrail(row, byName, {}, row.locationNodes);
-    if row.identification == 0 then
-      row.access = 3;
-      row.reason = "Unidentified item";
-    end
   end
   countContents(result, byName);
   local coins = wallet(char);
