@@ -91,6 +91,16 @@ function onTabletopInit()
     local belt = item(char, "Belt of Hill Giant Strength", "Wondrous item", "", "Waist");
     locate(pouch, DB.getValue(belt, "name", ""));
     expect(ready(raise), "an equipped component pouch on an equipped named belt stays reachable");
+    for _, slot in ipairs({ "", "Torso", "Belly", "Hips", "Across the chest", "Over the shoulder" }) do
+      locate(belt, slot);
+      expect(ready(raise), "a pouch stays reachable on an equipped belt worn at " .. (slot == "" and "a blank location" or slot));
+    end
+    locate(belt, "Right Hand");
+    expect(not ready(raise), "a belt held in a hand does not count as worn");
+    item(char, "Chest", "Adventuring Gear", "");
+    locate(belt, "Chest");
+    expect(not ready(raise), "a named storage chest takes precedence over the body location");
+    locate(belt, "Torso");
     equip(belt, 1);
     expect(not ready(raise), "an unequipped belt does not make its pouch reachable");
     equip(belt);

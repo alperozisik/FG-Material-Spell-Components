@@ -187,6 +187,19 @@ local function waistLocation(location)
     or location == "waist" or location == "at waist" or location == "around waist";
 end
 
+local BELT_SLOTS = {
+  belt = true, waist = true, torso = true, belly = true, chest = true, hip = true, hips = true,
+  shoulder = true, shoulders = true, body = true, worn = true,
+};
+local BELT_POSITION_PREFIXES = { at = true, on = true, around = true, across = true, over = true };
+
+local function beltWornLocation(location)
+  if waistLocation(location) then return true; end
+  local prefix, slot = location:match("^(%a+)%s+(.+)$");
+  if BELT_POSITION_PREFIXES[prefix] then location = slot:gsub("^the%s+", ""); end
+  return BELT_SLOTS[location] == true;
+end
+
 local function accessThrough(item, parent, parentAccess, support)
   if item.emblem and parent.shield then
     if not parent.equippedShield then return 2, "Shield must be Equipped: " .. parent.name, nil, true; end
@@ -200,10 +213,10 @@ local function accessThrough(item, parent, parentAccess, support)
     or type:find("portablehole", 1, true);
   local label = parent.name;
   if parent.location ~= "" then label = label .. " / " .. parent.location; end
-  if item.kind == "component-pouch" and parent.wearableBelt and parentAccess == 0 and waistLocation(parent.location) then
+  if item.kind == "component-pouch" and parent.wearableBelt and parentAccess == 0 and beltWornLocation(parent.location) then
     return item.carried == 2 and 0 or 1, label;
   end
-  local worn = waistLocation(parent.location) or (support and support.wearableBelt and waistLocation(support.location));
+  local worn = waistLocation(parent.location) or (support and support.wearableBelt and beltWornLocation(support.location));
   if quick and parentAccess == 0 and worn then return item.carried == 2 and 0 or 1, label; end
   if quick and not worn and parentAccess == 0 then return 2, label .. " (pouch is not worn)"; end
   if extradimensional then return 2, label .. " (retrieval action)"; end
@@ -221,7 +234,7 @@ local function locationAccess(item, byName, visited)
   end
   local containers = byName[item.location];
   local hands = not containers and handsAtLocation(item.location) or 0;
-  if waistLocation(item.location) or hands > 0 then
+  if waistLocation(item.location) or (not containers and item.wearableBelt and beltWornLocation(item.location)) or hands > 0 then
     return item.carried == 2 and 0 or 1, item.location, hands;
   end
   if not containers then return 3, "Container location needs review: " .. item.location; end
