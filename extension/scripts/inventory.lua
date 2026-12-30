@@ -217,7 +217,7 @@ local function accessThrough(item, parent, parentAccess, support)
     return item.carried == 2 and 0 or 1, label;
   end
   local worn = waistLocation(parent.location) or (support and support.wearableBelt and beltWornLocation(support.location));
-  if quick and parentAccess == 0 and worn then return item.carried == 2 and 0 or 1, label; end
+  if quick and parentAccess == 0 and worn then return 0, label; end
   if quick and not worn and parentAccess == 0 then return 2, label .. " (pouch is not worn)"; end
   if extradimensional then return 2, label .. " (retrieval action)"; end
   if quick then return math.max(1, parentAccess), label; end

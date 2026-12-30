@@ -151,13 +151,13 @@
       <buttoncontrol name="ignore_availability">
         <anchored height="18" width="18"><bottom offset="-166" /><left offset="28" /></anchored>
         <state icon="button_checkoff" /><state icon="button_checkon" />
-        <tooltip>The material component must be Equipped and either in hand or reachable with a free hand. Retrieving it from a backpack or Bag of Holding costs an action. You can retrieve an equipped component from an equipped spell component pouch with a free hand without spending an action.</tooltip>
+        <tooltip>Equip the material and keep it in hand or within reach of a free hand. A Carried or Equipped material in an equipped, worn Component Pouch can be retrieved with a free hand without spending an action. Other containers can require a retrieval action.</tooltip>
         <script>function onValueChanged() window.refresh(); end</script>
       </buttoncontrol>
       <label name="ignore_label">
         <anchored height="20"><bottom offset="-167" /><left offset="51" /><right offset="-339" /></anchored>
         <static>Ignore availability (Ignore material component equipped condition and location)</static>
-        <tooltip>The material component must be Equipped and either in hand or reachable with a free hand. Retrieving it from a backpack or Bag of Holding costs an action. You can retrieve an equipped component from an equipped spell component pouch with a free hand without spending an action.</tooltip>
+        <tooltip>Equip the material and keep it in hand or within reach of a free hand. A Carried or Equipped material in an equipped, worn Component Pouch can be retrieved with a free hand without spending an action. Other containers can require a retrieval action.</tooltip>
       </label>
       <buttoncontrol name="remember_choice">
         <anchored height="18" width="18"><bottom offset="-138" /><left offset="28" /></anchored>

@@ -100,7 +100,7 @@ DB.setValue(diamond200, "carried", "number", 2);
 DB.setValue(diamond200, "count", "number", 1);
 ordered, rows = report();
 assert(rows["Revivify 2014"].refs[1].status == "stored");
-DB.setValue(diamond100, "carried", "number", 2);
+DB.setValue(diamond100, "carried", "number", 1);
 DB.setValue(diamond100, "location", "string", "Component Pouch");
 DB.setValue(rope, "location", "string", "");
 ordered, rows = report();
@@ -140,7 +140,7 @@ assert(beast.refs[3].count == 0 and beast.refs[3].status == "missing" and not be
 local elemental = rows["Summon Elemental 2014"];
 assert(elemental.casts == 0 and #elemental.refs == 5 and elemental.refs[1].count == 1);
 assert(elemental.refs[1].status == "stored" and elemental.refs[1].path == DB.getPath(customVial));
-assert(rows["Summon Fey 2014"].refs[1].status == "stored" and rows["Summon Fey 2014"].refs[1].count == 1);
+assert(rows["Summon Fey 2014"].refs[1].status == "ready" and rows["Summon Fey 2014"].refs[1].count == 1);
 assert(rows["Hold Person 2014"].refs[1].label == "a small, straight piece of iron");
 local contents = {};
 for index, name in ipairs({ "Air", "Small Pebble", "Ashes", "Vial of Water" }) do
@@ -162,8 +162,8 @@ local function canCast(options)
   return SpellComponentsSelection.validate(ctx, SpellComponentsSelection.autoSelect(ctx)) ~= nil;
 end
 ordered, rows = report();
-assert(rows["Summon Elemental 2014"].casts == math.huge and rows["Summon Elemental 2014"].refs[1].status == "stored");
-assert(not canCast({}) and canCast({ ignoreAll = true }));
+assert(rows["Summon Elemental 2014"].casts == math.huge and rows["Summon Elemental 2014"].refs[1].status == "ready");
+assert(canCast({}));
 DB.setValue(customVial, "carried", "number", 2);
 ordered, rows = report();
 assert(canCast({}) and rows["Summon Elemental 2014"].refs[1].status == "ready");

@@ -58,7 +58,10 @@ local function accessReason(context, row, options)
   if row.identification == 0 then return "Unidentified item."; end
   if row.count < 1 then return "Out of stock in inventory."; end
   if not opts.ignoreAll then
-    if row.carried ~= nil and row.carried ~= 2 then
+    local pouch = row.locationParent;
+    local carriedInEquippedPouch = row.carried == 1 and pouch and pouch.kind == "component-pouch"
+      and pouch.carried == 2 and pouch.identification ~= 0;
+    if row.carried ~= nil and row.carried ~= 2 and not carriedInEquippedPouch then
       return "Must be Equipped. " .. row.reason .. ".";
     end
     if not opts.ignoreLocation and row.access ~= 0 then return row.reason .. "."; end
