@@ -302,6 +302,54 @@ function onTabletopInit()
     local incense = item(char, "Incense (One Block)", "Adventuring Gear", "Standard");
     DB.setValue(incense, "cost", "string", "1 gp"); DB.setValue(incense, "count", "number", 10);
     expect(auto(setup(power(9)))[1][DB.getPath(incense)] == 10, "official incense blocks pool to the required value");
+    if Module then
+      local summon = power(6);
+      equip(pouch);
+      local vessel = item(char, "Gilded Acorn (200 gp) -> Summon Beast", "Adventuring Gear", "", "Component Pouch");
+      DB.setValue(vessel, "cost", "string", "200 gp"); equip(vessel, 1);
+      local ingredients = {};
+      for _, name in ipairs({ "Feather", "Tuft of Fur", "Fish Tail" }) do
+        local ingredient = item(char, name, "Material Component", "", "");
+        equip(ingredient, 1);
+        table.insert(ingredients, ingredient);
+      end
+      local function beastReport()
+        for _, row in ipairs(SpellComponentsInventoryReport.build(char, {})) do
+          if row.name == "Summon Beast" then return row; end
+        end
+      end
+      local row = beastReport();
+      expect(row and row.casts == 0 and #row.refs == 4 and row.refs[1].path == DB.getPath(vessel),
+        "Summon Beast reports an incomplete owned vessel and all three ingredients");
+      for index, ingredient in ipairs(ingredients) do
+        expect(row.refs[index + 1].path == DB.getPath(ingredient) and row.refs[index + 1].count == 1,
+          "Summon Beast links its ingredient independently: " .. DB.getValue(ingredient, "name", ""));
+        locate(ingredient, DB.getValue(vessel, "name", ""));
+      end
+      row = beastReport();
+      expect(row and row.casts == math.huge and row.refs[1].status == "ready" and ready(summon),
+        "manually assembled vessel is ready in an equipped pouch");
+      for _, ingredient in ipairs(ingredients) do DB.deleteNode(ingredient); end
+      DB.deleteNode(vessel);
+
+      equip(old, 1); locate(old, "Backpack");
+      PowerManagerCore.usePower(identify);
+      local dialog = Interface.findWindow("spellcomponents_confirm", char);
+      expect(dialog ~= nil, "Use Power prompts for a stored reusable component");
+      dialog.ignore_availability.setValue(1);
+      dialog.refresh(); dialog.autoSelect();
+      dialog.remember_choice.setValue(1);
+      dialog.useMaterials();
+      local saved = CampaignRegistry.spellComponentChoices[DB.getPath(identify)];
+      expect(saved and saved.ignoreAll, "Use Materials remembers the explicit availability override");
+      PowerManagerCore.usePower(identify);
+      expect(SpellComponentsCast.getDialog(char) == nil, "unchanged stored material skips the picker with remembered override");
+      locate(old, "Bag of Holding");
+      PowerManagerCore.usePower(identify);
+      dialog = Interface.findWindow("spellcomponents_confirm", char);
+      expect(dialog and dialog.ignore_availability.getValue() == 0, "moving the remembered material prompts with override off");
+      dialog.close();
+    end
     if QuickSummon then
       local summon = power(6);
       if CampaignRegistry.spellComponentChoices then CampaignRegistry.spellComponentChoices[DB.getPath(summon)] = nil; end

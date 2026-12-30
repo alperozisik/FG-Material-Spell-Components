@@ -2,7 +2,7 @@
 
 ![Material Components artwork](extension/thumbnail.png)
 
-**Version 0.8.7 · Playtest · Fantasy Grounds Unity 5E**
+**Version 0.8.8 · Playtest · Fantasy Grounds Unity 5E**
 
 Track material components for 2014 (Legacy) and 2024 spells. The extension checks a character’s inventory when they cast, records consumed materials, and provides an inventory checklist. The player-shareable module adds a spoiler-free reference book and catalogue under **Library → Books**. Both packages display the name **Material Components** in Fantasy Grounds.
 
